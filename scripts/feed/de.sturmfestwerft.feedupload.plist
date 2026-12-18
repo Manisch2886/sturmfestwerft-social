@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.sturmfestwerft.feedupload</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>cd "$HOME/sturmfestwerft_social/repo" &amp;&amp; git fetch -q origin main &amp;&amp; git checkout -q -f origin/main &amp;&amp; FEED_NOPULL=1 bash scripts/feed/feed_hochladen.sh live</string>
+  </array>
+  <key>StartInterval</key><integer>900</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/tmp/sturmfestwerft_feedupload.out</string>
+  <key>StandardErrorPath</key><string>/tmp/sturmfestwerft_feedupload.err</string>
+</dict>
+</plist>
