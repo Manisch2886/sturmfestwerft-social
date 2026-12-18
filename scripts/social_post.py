@@ -8,6 +8,7 @@ Medien liegen öffentlich unter BASIS (GitHub Pages des Social-Repos), Instagram
 Warteschlange: warteschlange/*.json im Social-Repo (Mac-Klon ~/sturmfestwerft_social/repo), je Beitrag:
   {"termin": "2026-12-15T18:30:00+01:00", "typ": "karussell|bild|reel",
    "medien": ["datei1.jpg", "datei2.jpg"], "text": "…", "ki": true}
+Verpasste Slots (älter als FENSTER_MIN) werden nach status/verpasst/ markiert, nie nachgeholt.
 Nach Erfolg wird die Datei nach marketing/warteschlange/erledigt/ verschoben.
 Bei Fehler 500 beim Veröffentlichen wird NICHT erneut versucht: Datei wird nach pruefen/ verschoben,
 erst im Profil nachsehen (Reel kann trotz 500 live sein), sonst Doppelpost.
@@ -20,6 +21,7 @@ from pathlib import Path
 API = "https://graph.facebook.com/v25.0"
 BASIS = "https://manisch2886.github.io/sturmfestwerft-social/"
 ERWARTET = "sturmfestwerft"
+FENSTER_MIN = 45  # Beitrag nur innerhalb dieser Minuten nach dem Termin senden, danach verpasst (kein Nachholen)
 KI_HINWEIS = "\n\nBild: KI-generiert."
 HOME = Path.home() / "sturmfestwerft_social"
 REPO = HOME / "repo"                  # Klon von github.com/Manisch2886/sturmfestwerft-social (öffentlich)
@@ -87,12 +89,18 @@ def main():
     jetzt = datetime.now(timezone.utc)
     for d in ("erledigt", "pruefen"):
         (STATUS / d).mkdir(parents=True, exist_ok=True)
-    bekannt = {x.name for d in ("erledigt", "pruefen") for x in (STATUS / d).glob("*.json")}
+    bekannt = {x.name for d in ("erledigt", "pruefen", "verpasst") for x in (STATUS / d).glob("*.json")}
     for f in sorted(QUEUE.glob("*.json")):
         if f.name in bekannt:
             continue
         job = json.loads(f.read_text())
-        if datetime.fromisoformat(job["termin"]) > jetzt:
+        termin = datetime.fromisoformat(job["termin"])
+        if termin > jetzt:
+            continue
+        if (jetzt - termin).total_seconds() > FENSTER_MIN * 60:  # kein Nachholen: verpasster Slot wird nur markiert
+            (STATUS / "verpasst").mkdir(parents=True, exist_ok=True)
+            shutil.copy(str(f), STATUS / "verpasst" / f.name)
+            print(f.name, "VERPASST (Slot älter als %d Min), nicht nachgeholt" % FENSTER_MIN)
             continue
         s, j = posten(job, uid, tok)
         ziel = "erledigt" if s == 200 else "pruefen"
