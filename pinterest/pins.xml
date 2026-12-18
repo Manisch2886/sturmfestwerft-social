@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>SturmfestWerft – Notstrom und Vorsorge</title>
+<link>https://sturmfestwerft.de/</link>
+<description>Pins zu Notstrom, Notvorrat und Vorsorge von SturmfestWerft.</description>
+<language>de-DE</language>
+<lastBuildDate>Mon, 21 Dec 2026 11:30:00 +0000</lastBuildDate>
+<item>
+<title>Reicht diese Lampe bis morgens? Rechenweg in drei Schritten</title>
+<link>https://sturmfestwerft.de/notstrom/rechner/laufzeit/</link>
+<guid isPermaLink="false">sw-pin-2026-12-21-01</guid>
+<pubDate>Mon, 21 Dec 2026 11:30:00 +0000</pubDate>
+<description>Beispiel: 100 Wattstunden nutzbare Energie geteilt durch 10 Watt ergeben rechnerisch 10 Stunden. Gerechnet wird mit der nutzbaren Energie nach Verlusten, nicht mit der Nennkapazität. Eigene Geräte im Laufzeitrechner prüfen.</description>
+<media:content url="https://sturmfestwerft.de/pinterest/bilder/SW_pin_01_licht_2026-12-21.png" type="image/png" medium="image" width="1000" height="1500"/>
+</item>
+</channel>
+</rss>

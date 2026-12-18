@@ -1,0 +1,79 @@
+#!/bin/bash
+# SturmfestWerft: Pinterest-RSS-Feed (pins.xml + Pin-Bilder) selbsttätig live halten. Läuft per launchd (alle 15 Min.), kein Handgriff.
+#   feed_hochladen.sh probe   nur prüfen (Quelle, Filter, Format), keine Verbindung
+#   feed_hochladen.sh live    abgleichen und bei Abweichung hochladen, dann messen (HTTP 200 + sha256 live = Soll), sonst ROT/Exit 1
+# Quelle: Klon ~/sturmfestwerft_social/repo (Branch main). Was dort in pinterest/pins.xml steht, ist von der Zentrale freigegeben.
+# Items erscheinen live erst FEED_VORLAUF_H (Standard 25) Stunden vor ihrer pubDate; alte bleiben. Zugang wie hochladen.sh (Betreiber-Dateien, nie im Repo/Log).
+set -uo pipefail
+MODUS="${1:-live}"
+HOME_SW="${SW_SOCIAL_HOME:-$HOME/sturmfestwerft_social}"
+REPO="${FEED_REPO:-$HOME_SW/repo}"
+AF="${SW_AF:-$HOME/affiliatefabrik}"
+KONF="${SW_SFTP_KONF:-$AF/werkzeuge/sftp_ziel.conf}"
+PW="${SW_PASSWORTDATEI:-$AF/_geheim/ionos_sftp_passwort}"
+KH="${SW_KNOWN_HOSTS:-$AF/werkzeuge/known_hosts_ionos}"
+LIVE_ORDNER="${FEED_LIVE_ORDNER:-/sturmfestwerft}"
+SITE="${FEED_SITE:-https://sturmfestwerft.de}"
+VORLAUF="${FEED_VORLAUF_H:-25}"
+TESTDIR="${FEED_TESTDIR:-}"      # nur Proben: statt SFTP/HTTP ein lokaler Ordner
+HIER="$(cd "$(dirname "$0")" && pwd)"
+LOG="$HOME_SW/status/feed.log"; mkdir -p "$HOME_SW/status"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"; rmdir "$HOME_SW/status/feed.lock" 2>/dev/null' EXIT
+log() { echo "$(TZ=Europe/Berlin date '+%F %T') $*" | tee -a "$LOG" >&2; }
+rot() { log "ROT $*"; echo "ROT $*" > "$HOME_SW/status/feed_status.txt"; exit 1; }
+sha() { { shasum -a 256 "$1" 2>/dev/null || sha256sum "$1"; } | cut -c1-64; }
+mkdir "$HOME_SW/status/feed.lock" 2>/dev/null || { echo "läuft schon"; trap - EXIT; rm -rf "$TMP"; exit 0; }
+
+if [ -z "$TESTDIR" ] && [ "${FEED_NOPULL:-0}" != 1 ] && [ -d "$REPO/.git" ]; then
+  git -C "$REPO" fetch -q origin main && git -C "$REPO" checkout -q -f origin/main 2>/dev/null || rot "git-Abgleich des Social-Repos gescheitert"
+fi
+QUELLE="$REPO/pinterest/pins.xml"
+[ -f "$QUELLE" ] || rot "pinterest/pins.xml fehlt im Repo (noch nicht freigegeben/gemergt)"
+python3 -I "$REPO/pinterest/pruefen.py" "$QUELLE" > "$TMP/pruef.txt" 2>&1 || rot "Quellprüfung: $(tail -1 "$TMP/pruef.txt")"
+python3 -I "$HIER/feed_filter.py" "$QUELLE" "$TMP/pins.xml" "$TMP/bilder.txt" "$VORLAUF" ${FEED_JETZT:+"$FEED_JETZT"} > "$TMP/filter.txt" 2>&1 \
+  || { grep -q '^LEER' "$TMP/filter.txt" && { log "nichts fällig ($(cat "$TMP/filter.txt"))"; exit 0; }; rot "Filter: $(tail -1 "$TMP/filter.txt")"; }
+python3 -I "$REPO/pinterest/pruefen.py" "$TMP/pins.xml" > /dev/null 2>&1 || rot "Live-Fassung besteht Prüfung nicht"
+SOLL=$(sha "$TMP/pins.xml")
+holen() {   # $1 = Pfad ab Site-Wurzel, $2 = Zieldatei → gibt HTTP-Code aus
+  if [ -n "$TESTDIR" ]; then [ -f "$TESTDIR/live$1" ] && { cp "$TESTDIR/live$1" "$2"; echo 200; } || echo 404
+  else curl -s -o "$2" -w '%{http_code}' -H 'Cache-Control: no-cache' "$SITE$1?pruefung=$(date +%s)"; fi
+}
+live_sha() { c=$(holen "$1" "$TMP/live.tmp"); [ "$c" = 200 ] && sha "$TMP/live.tmp" || echo "HTTP$c"; }
+echo "Soll: $(cat "$TMP/filter.txt"), pins.xml sha256 $SOLL"
+if [ "$MODUS" = probe ]; then log "probe GRÜN, nichts hochgeladen ($(cat "$TMP/filter.txt"), sha ${SOLL:0:12})"; exit 0; fi
+[ "$MODUS" = live ] || rot "Modus probe oder live"
+
+# Was fehlt live?
+: > "$TMP/hoch.txt"
+while read -r url; do
+  [ -n "$url" ] || continue
+  case "$url" in "$SITE"/pinterest/bilder/*.png) ;; *) rot "Bild-URL außerhalb pinterest/bilder: $url";; esac
+  p="${url#$SITE}"; d="$REPO${p/#\/pinterest/\/pinterest}"
+  [ -f "$d" ] || rot "Bilddatei fehlt im Repo: $p"
+  [ "$(live_sha "$p")" = "$(sha "$d")" ] || echo "$p|$d" >> "$TMP/hoch.txt"
+done < "$TMP/bilder.txt"
+[ "$(live_sha /pinterest/pins.xml)" = "$SOLL" ] && [ ! -s "$TMP/hoch.txt" ] && { log "GRÜN unverändert live, sha ${SOLL:0:12}"; echo "GRÜN ${SOLL}" > "$HOME_SW/status/feed_status.txt"; exit 0; }
+echo "/pinterest/pins.xml|$TMP/pins.xml" >> "$TMP/hoch.txt"   # XML zuletzt: erst Bilder, dann Feed
+
+if [ -n "$TESTDIR" ]; then
+  while IFS='|' read -r p d; do mkdir -p "$TESTDIR/live$(dirname "$p")"; cp "$d" "$TESTDIR/live$p"; done < "$TMP/hoch.txt"
+else
+  for b in sftp curl python3 git; do command -v "$b" >/dev/null || rot "$b fehlt"; done
+  [ -f "$KONF" ] && [ -s "$PW" ] && [ -s "$KH" ] || rot "Bestehender SFTP-Zugang fehlt (Konf, Passwortdatei oder known_hosts)"
+  w() { grep -E "^$1=" "$KONF" | head -1 | cut -d= -f2-; }
+  HOST=$(w HOST); NUTZER=$(w USER); PORT=$(w PORT); PORT="${PORT:-22}"
+  printf '#!/bin/sh\nhead -n 1 "$SW_PW"\n' > "$TMP/askpass.sh"; chmod 700 "$TMP/askpass.sh"
+  { printf -- '-mkdir "%s/pinterest"\n-mkdir "%s/pinterest/bilder"\n' "$LIVE_ORDNER" "$LIVE_ORDNER"
+    while IFS='|' read -r p d; do printf 'put "%s" "%s%s"\nchmod 644 "%s%s"\n' "$d" "$LIVE_ORDNER" "$p" "$LIVE_ORDNER" "$p"; done < "$TMP/hoch.txt"
+  } > "$TMP/hoch.sftp"
+  SW_PW="$PW" SSH_ASKPASS="$TMP/askpass.sh" SSH_ASKPASS_REQUIRE=force DISPLAY="${DISPLAY:-:0}" sftp -F /dev/null -oBatchMode=no -oConnectTimeout=20 -oStrictHostKeyChecking=yes -oGlobalKnownHostsFile=/dev/null -oUserKnownHostsFile="$KH" -oPreferredAuthentications=password,keyboard-interactive -oNumberOfPasswordPrompts=1 -oClearAllForwardings=yes -P "$PORT" -b "$TMP/hoch.sftp" "$NUTZER@$HOST" < /dev/null > /dev/null 2> "$TMP/sftp.err" \
+    || rot "SFTP-Upload gescheitert (Zugang/Netz, Details nur lokal)"
+fi
+
+# Messung: HTTP 200 und sha256 live = Soll (Bilder und Feed)
+while IFS='|' read -r p d; do
+  if [ "$p" = /pinterest/pins.xml ]; then e="$SOLL"; else e=$(sha "$d"); fi
+  i=$(live_sha "$p"); [ "$i" = "$e" ] || rot "Messung $p: live $i, Soll ${e:0:12} (Gegenprobe ROT)"
+done < "$TMP/hoch.txt"
+log "LIVE GRÜN $SITE/pinterest/pins.xml HTTP 200 sha256 $SOLL ($(wc -l < "$TMP/hoch.txt" | tr -d ' ') Dateien, $(cat "$TMP/filter.txt"))"
+echo "GRÜN $SOLL" > "$HOME_SW/status/feed_status.txt"
