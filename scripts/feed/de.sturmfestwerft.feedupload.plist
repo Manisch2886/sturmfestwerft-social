@@ -9,6 +9,8 @@
     <string>-c</string>
     <string>cd "$HOME/sturmfestwerft_social/repo" &amp;&amp; git fetch -q origin main &amp;&amp; git checkout -q -f origin/main &amp;&amp; FEED_NOPULL=1 bash scripts/feed/feed_hochladen.sh live</string>
   </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>FEED_VORLAUF_H</key><string>72</string></dict>
   <key>StartInterval</key><integer>900</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>/tmp/sturmfestwerft_feedupload.out</string>
