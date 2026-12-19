@@ -3,8 +3,9 @@
 
 Gleicher Zugang wie social_post.py: ~/.config/sturmfestwerft/instagram.env (IG_TOKEN, IG_USER_ID). Nie ins Repo.
 Ablauf:  python3 ig_loeschen.py              -> Trockenlauf: Shortcode -> Media-ID, loescht NICHTS
+         python3 ig_loeschen.py --nur-lesen  -> liest die 4 Einzelstaende, KEIN DELETE (nach schon versuchtem Lauf)
          python3 ig_loeschen.py --loeschen   -> loescht, liest je Beitrag zurueck, meldet je Beitrag einen Status
-Status je Beitrag: entfernt-bestaetigt | noch-vorhanden | blockiert(Berechtigung) | nicht gefunden
+Status je Beitrag: entfernt-bestaetigt | noch-vorhanden | ungeprüft | blockiert(Berechtigung) | nicht gefunden
 Beleg ist nur das Zuruecklesen (GET auf die Media-ID liefert "existiert nicht" UND der Shortcode fehlt im
 Medienbestand); HTTP 200 des DELETE oder die Profilanzahl allein zaehlen nicht.
 Ausgabe ist bereinigt: keine Rohantworten, keine URLs, Token nie; Fehler nur als Code + Kurztext.
@@ -20,6 +21,7 @@ SHORTCODES = {"DhEUXQbIH7U": "05 Gasherd", "DhEPF5LG9rP": "02 Vorrat",
               "DhEQ3BTjz09": "03 Kuehlschrank", "DhESmM7G3Vk": "04 Notgepaeck"}
 PERM_CODES = {3, 10, 200, 283}  # Berechtigung fehlt / nicht erlaubt
 S_OK, S_DA, S_BLOCK, S_FEHLT = "entfernt-bestaetigt", "noch-vorhanden", "blockiert(Berechtigung)", "nicht gefunden"
+S_UNGEPR = "ungeprüft"  # Folgecheck nicht lesbar: weder entfernt noch vorhanden belegt
 
 
 def env():
@@ -47,13 +49,14 @@ def call(method, url, params):
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
+        code, text, sub = e.code, "", None  # HTTP-Fehler ohne JSON-Koerper: Status 'Fehler <HTTP-Code>'
         try:
             err = json.loads(e.read()).get("error", {})
-            code, text = err.get("code", e.code), err.get("message", "")
+            if isinstance(err, dict):
+                code, text, sub = err.get("code", e.code), err.get("message", ""), err.get("error_subcode")
         except Exception:
-            code, text = e.code, ""
-        return e.code, {"error": {"code": code, "subcode": err.get("error_subcode") if isinstance(err, dict) else None,
-                                  "text": kurz(code, text, tok)}}
+            pass
+        return e.code, {"error": {"code": code, "subcode": sub, "text": kurz(code, text, tok)}}
     except Exception as e:  # Netzfehler: nur Typ, nie e selbst (kann URL enthalten)
         return 0, {"error": {"code": "netz", "text": type(e).__name__}}
 
@@ -87,14 +90,25 @@ def zuruecklesen(mid, code, uid, tok, call):
     if s == 200:
         return S_DA
     c, _ = fehler(j)
-    weg_per_id = (c == 100)  # "Object does not exist"
-    if not weg_per_id:
-        return S_DA  # nicht belegt = nicht als entfernt melden
+    if c != 100:  # nicht "Object does not exist": Folgecheck nicht lesbar
+        return S_UNGEPR
     try:
         noch = any(m["shortcode"] == code for m in alle_medien(uid, tok, call))
     except SystemExit:
-        return S_DA
+        return S_UNGEPR
     return S_DA if noch else S_OK
+
+
+def nur_lesen(tok, uid, call=call, out=print):
+    """Liest die 4 Einzelstaende ohne DELETE (falls ein Lauf schon versucht wurde). Exit 0 nur, wenn alle 4 fehlen."""
+    ausgabe, out = out, (lambda z: ausgabe(z.replace(tok, "***")))
+    out(f"Profilanzahl: {anzahl(uid, tok, call)}")
+    vorhanden = {m["shortcode"] for m in alle_medien(uid, tok, call)}
+    st = {c: (S_DA if c in vorhanden else S_FEHLT) for c in SHORTCODES}
+    for c, name in SHORTCODES.items():
+        out(f"{c} ({name}): {st[c]}" + ("" if st[c] == S_DA else " (nicht im Medienbestand)"))
+    out("Nur-lesen, nichts geloescht.")
+    return 0 if all(v == S_FEHLT for v in st.values()) else 1
 
 
 def lauf(loeschen, tok, uid, call=call, out=print):
@@ -136,6 +150,8 @@ def lauf(loeschen, tok, uid, call=call, out=print):
 
 def main():
     tok, uid = env()
+    if "--nur-lesen" in sys.argv:
+        sys.exit(nur_lesen(tok, uid))
     sys.exit(lauf("--loeschen" in sys.argv, tok, uid))
 
 
