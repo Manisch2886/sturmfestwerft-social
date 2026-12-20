@@ -92,6 +92,8 @@ def main():
         if f.name in bekannt:
             continue
         job = json.loads(f.read_text())
+        if job.get("gesperrt"):
+            continue  # Altdatei gesperrt (EIL-SW-FEED-EINZELN)
         if datetime.fromisoformat(job["termin"]) > jetzt:
             continue
         s, j = posten(job, uid, tok)

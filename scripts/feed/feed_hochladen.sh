@@ -3,7 +3,7 @@
 #   feed_hochladen.sh probe   nur prüfen (Quelle, Filter, Format), keine Verbindung
 #   feed_hochladen.sh live    abgleichen und bei Abweichung hochladen, dann messen (HTTP 200 + sha256 live = Soll), sonst ROT/Exit 1
 # Quelle: Klon ~/sturmfestwerft_social/repo (Branch main). Was dort in pinterest/pins.xml steht, ist von der Zentrale freigegeben.
-# Items erscheinen live erst FEED_VORLAUF_H (Standard 25) Stunden vor ihrer pubDate; alte bleiben. Zugang wie hochladen.sh (Betreiber-Dateien, nie im Repo/Log).
+# Items erscheinen live erst FEED_VORLAUF_H (Standard 24 = Pin des Tages (12:30 Berlin) frühestens am Vortag 12:30; nur Items mit <freigabe>, max. 1 je Tag, Rückstand verfällt) Stunden vor ihrer pubDate; alte bleiben. Zugang wie hochladen.sh (Betreiber-Dateien, nie im Repo/Log).
 set -uo pipefail
 MODUS="${1:-live}"
 HOME_SW="${SW_SOCIAL_HOME:-$HOME/sturmfestwerft_social}"
@@ -14,7 +14,7 @@ PW="${SW_PASSWORTDATEI:-$AF/_geheim/ionos_sftp_passwort}"
 KH="${SW_KNOWN_HOSTS:-$AF/werkzeuge/known_hosts_ionos}"
 LIVE_ORDNER="${FEED_LIVE_ORDNER:-/sturmfestwerft}"
 SITE="${FEED_SITE:-https://sturmfestwerft.de}"
-VORLAUF="${FEED_VORLAUF_H:-25}"
+VORLAUF="${FEED_VORLAUF_H:-24}"
 TESTDIR="${FEED_TESTDIR:-}"      # nur Proben: statt SFTP/HTTP ein lokaler Ordner
 HIER="$(cd "$(dirname "$0")" && pwd)"
 LOG="$HOME_SW/status/feed.log"; mkdir -p "$HOME_SW/status"
