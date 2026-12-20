@@ -48,7 +48,7 @@ if [ "$MODUS" = probe ]; then log "probe GRÜN, nichts hochgeladen ($(cat "$TMP/
 while read -r url; do
   [ -n "$url" ] || continue
   case "$url" in "$SITE"/pinterest/bilder/*.png) ;; *) rot "Bild-URL außerhalb pinterest/bilder: $url";; esac
-  p="${url#$SITE}"; d="$REPO${p/#\/pinterest/\/pinterest}"
+  p="${url#$SITE}"; d="$REPO$p"   # bash-3.2-fest: kein ${p/#...}
   [ -f "$d" ] || rot "Bilddatei fehlt im Repo: $p"
   [ "$(live_sha "$p")" = "$(sha "$d")" ] || echo "$p|$d" >> "$TMP/hoch.txt"
 done < "$TMP/bilder.txt"
