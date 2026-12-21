@@ -1,0 +1,1 @@
+Pausierte Instagram-Beiträge (ig_02–ig_15, Entscheidung Zentrale/Manuel 21.12.2026). `social_post.py` liest nur `warteschlange/*.json` (nicht rekursiv), diesen Ordner nie. Wiederaufnahme: Datei bewusst zurück nach `warteschlange/` verschieben.

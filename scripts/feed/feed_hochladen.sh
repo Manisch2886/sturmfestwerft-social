@@ -2,12 +2,13 @@
 # SturmfestWerft: Pinterest-RSS-Feed (pins.xml + Pin-Bilder) selbsttätig live halten. Läuft per launchd (alle 15 Min.), kein Handgriff.
 #   feed_hochladen.sh probe   nur prüfen (Quelle, Filter, Format), keine Verbindung
 #   feed_hochladen.sh live    abgleichen und bei Abweichung hochladen, dann messen (HTTP 200 + sha256 live = Soll), sonst ROT/Exit 1
-# Quelle: Klon ~/sturmfestwerft_social/repo (Branch main). Was dort in pinterest/pins.xml steht, ist von der Zentrale freigegeben.
+# Quelle: EIGENER Klon ~/sturmfestwerft_social/repo_feed (Branch main), nie der Ordner repo des Posting-Agenten (socialpost). Was dort in pinterest/pins.xml steht, ist von der Zentrale freigegeben.
 # Items erscheinen live erst FEED_VORLAUF_H (Standard 24 = Pin des Tages (12:30 Berlin) frühestens am Vortag 12:30; nur Items mit <freigabe>, max. 1 je Tag, Rückstand verfällt) Stunden vor ihrer pubDate; alte bleiben. Zugang wie hochladen.sh (Betreiber-Dateien, nie im Repo/Log).
 set -uo pipefail
 MODUS="${1:-live}"
 HOME_SW="${SW_SOCIAL_HOME:-$HOME/sturmfestwerft_social}"
-REPO="${FEED_REPO:-$HOME_SW/repo}"
+REPO="${FEED_REPO:-$HOME_SW/repo_feed}"
+REMOTE="${FEED_REMOTE:-https://github.com/Manisch2886/sturmfestwerft-social.git}"
 AF="${SW_AF:-$HOME/affiliatefabrik}"
 KONF="${SW_SFTP_KONF:-$AF/werkzeuge/sftp_ziel.conf}"
 PW="${SW_PASSWORTDATEI:-$AF/_geheim/ionos_sftp_passwort}"
@@ -24,6 +25,11 @@ rot() { log "ROT $*"; echo "ROT $*" > "$HOME_SW/status/feed_status.txt"; exit 1;
 sha() { { shasum -a 256 "$1" 2>/dev/null || sha256sum "$1"; } | cut -c1-64; }
 mkdir "$HOME_SW/status/feed.lock" 2>/dev/null || { echo "läuft schon"; trap - EXIT; rm -rf "$TMP"; exit 0; }
 
+# Schutz: nie im Ordner des Posting-Agenten arbeiten (checkout -f würde pausierte Beiträge zurückholen)
+[ "$(cd "$REPO" 2>/dev/null && pwd -P)" = "$(cd "$HOME_SW/repo" 2>/dev/null && pwd -P)" ] && [ -d "$HOME_SW/repo" ] && rot "FEED_REPO zeigt auf den Posting-Klon repo; bitte repo_feed nutzen"
+if [ -z "$TESTDIR" ] && [ "${FEED_NOPULL:-0}" != 1 ] && [ ! -d "$REPO/.git" ]; then
+  git clone -q --branch main --single-branch "$REMOTE" "$REPO" 2>/dev/null || rot "Klon von main nach repo_feed gescheitert"
+fi
 if [ -z "$TESTDIR" ] && [ "${FEED_NOPULL:-0}" != 1 ] && [ -d "$REPO/.git" ]; then
   git -C "$REPO" fetch -q origin main && git -C "$REPO" checkout -q -f origin/main 2>/dev/null || rot "git-Abgleich des Social-Repos gescheitert"
 fi
