@@ -46,9 +46,29 @@ holen() {   # $1 = Pfad ab Site-Wurzel, $2 = Zieldatei → gibt HTTP-Code aus
 }
 live_sha() { c=$(holen "$1" "$TMP/live.tmp"); [ "$c" = 200 ] && sha "$TMP/live.tmp" || echo "HTTP$c"; }
 echo "Soll: $(cat "$TMP/filter.txt"), pins.xml sha256 $SOLL"
+[ -z "${FEED_SOLL_SHA:-}" ] || [ "${SOLL:0:${#FEED_SOLL_SHA}}" = "$FEED_SOLL_SHA" ] || rot "Halt: fest vorgegebener Sollwert $FEED_SOLL_SHA passt nicht zum berechneten ${SOLL:0:12} (veraltet oder falsche Zeit)"
 if [ "$MODUS" = probe ]; then log "probe GRÜN, nichts hochgeladen ($(cat "$TMP/filter.txt"), sha ${SOLL:0:12})"; exit 0; fi
 [ "$MODUS" = live ] || rot "Modus probe oder live"
 
+# Bestandsprüfung (EIL-SW-FEED-ZEITFENSTER): Sollwert wird oben zur Laufzeit aus Quelle + Filter + aktueller Zeit berechnet, nie fest eingetragen.
+# Abweichung vom Bestand (live eine guid, die es in der freigegebenen Quelle nicht gibt) = STOPP ohne Upload.
+FREI=$(python3 -I - "$QUELLE" <<'PY'
+import re,sys
+t=open(sys.argv[1],encoding="utf-8").read()
+print("\n".join(g for i in re.findall(r"<item>.*?</item>",t,re.S) if re.search(r"<freigabe>\s*\d+\s*</freigabe>",i) for g in re.findall(r"<guid[^>]*>([^<]+)</guid>",i)))
+PY
+)
+SOLLG=$(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/pins.xml" | sed 's/<[^>]*>//g')
+if [ -n "${FEED_ERWARTE_GUID:-}" ]; then   # z. B. sw-pin-2026-12-22-01: muss im berechneten Soll stehen, sonst Halt (falsche Zeit/Freigabe)
+  echo "$SOLLG" | grep -qx "$FEED_ERWARTE_GUID" || rot "Halt: erwartete guid $FEED_ERWARTE_GUID nicht im Soll dieser Uhrzeit (Soll: $(echo $SOLLG))"
+fi
+c0=$(holen /pinterest/pins.xml "$TMP/bestand.xml")
+if [ "$c0" = 200 ]; then
+  for g in $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g'); do
+    echo "$FREI" | grep -qx "$g" || rot "Halt: Abweichung im Bestand, live steht $g, nicht freigegeben in der Quelle"
+  done
+  echo "Bestand live: $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g' | tr '\n' ' ')"
+elif [ "$c0" != 404 ]; then rot "Halt: Bestand nicht lesbar (HTTP $c0)"; fi
 # Was fehlt live?
 : > "$TMP/hoch.txt"
 while read -r url; do
