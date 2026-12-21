@@ -69,6 +69,29 @@ if [ "$c0" = 200 ]; then
   done
   echo "Bestand live: $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g' | tr '\n' ' ')"
 elif [ "$c0" != 404 ]; then rot "Halt: Bestand nicht lesbar (HTTP $c0)"; fi
+# Handlauf Pin 22 (EIL-SW-FEED-VORPRUEFUNG): nur mit FEED_HANDLAUF=pin22 und FEED_ERWARTE_GUID. Exakte Vorprüfung unmittelbar vor dem Schreiben (Takt C, Schritt 0):
+# Bestand live = 404 oder exakt bcc2a37f (nur Pin 21) -> weiter; exakt f304f165 (21+22) mit allen Bildern -> nichts tun (Exit 0); jede andere Abweichung -> Halt, keine stille Reparatur.
+# Der reguläre Tageswechsel (LaunchAgent, ohne FEED_HANDLAUF) bleibt davon unberührt.
+HL=""
+if [ "${FEED_HANDLAUF:-}" = pin22 ]; then
+  HSHA_21=bcc2a37fb03675c06e83dc03231b03399ccd4d9b8cfcc41c8ee7247f387e4d7f
+  HSHA_2122=f304f165112673889b76f31260904bfc19007f248d74273f8f277b4d6e4d5f17
+  [ "${FEED_ERWARTE_GUID:-}" = sw-pin-2026-12-22-01 ] || rot "Halt: Handlauf pin22 verlangt FEED_ERWARTE_GUID=sw-pin-2026-12-22-01"
+  if [ "$c0" = 404 ]; then HL=neu
+  else
+    bs=$(sha "$TMP/bestand.xml")
+    if [ "$bs" = "$HSHA_21" ]; then HL=bcc
+    elif [ "$bs" = "$HSHA_2122" ]; then HL=f304
+    else rot "Halt: Handlauf pin22, Bestand weder 404 noch bcc2a37f noch f304f165 (live sha ${bs:0:12}, guids $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g' | tr '\n' ' '))"; fi
+  fi
+  if [ "$HL" = f304 ]; then   # Pin 22 schon live: nichts schreiben; fehlt ein Bild, Halt statt Reparatur
+    while read -r url; do
+      [ -n "$url" ] || continue
+      p="${url#$SITE}"; [ "$(live_sha "$p")" = "$(sha "$REPO$p")" ] || rot "Halt: Handlauf pin22, Bestand f304f165, aber Bild $p live fehlt oder weicht ab (keine stille Reparatur)"
+    done < "$TMP/bilder.txt"
+    log "GRÜN Handlauf pin22: Bestand exakt f304f165 mit allen Bildern, nichts getan"; echo "GRÜN Handlauf pin22 schon live f304f165" > "$HOME_SW/status/feed_status.txt"; exit 0
+  fi
+fi
 # Was fehlt live?
 : > "$TMP/hoch.txt"
 while read -r url; do
@@ -78,6 +101,9 @@ while read -r url; do
   [ -f "$d" ] || rot "Bilddatei fehlt im Repo: $p"
   [ "$(live_sha "$p")" = "$(sha "$d")" ] || echo "$p|$d" >> "$TMP/hoch.txt"
 done < "$TMP/bilder.txt"
+if [ "$HL" = bcc ]; then   # Bestand nur Pin 21: erlaubt sind allein das Bild von Pin 22 und die XML
+  while IFS='|' read -r p d; do case "$p" in /pinterest/bilder/SW_pin_2026-12-22_router.png) ;; *) rot "Halt: Handlauf pin22, unerwartetes Bild $p fehlt live (keine stille Reparatur)";; esac; done < "$TMP/hoch.txt"
+fi
 [ "$(live_sha /pinterest/pins.xml)" = "$SOLL" ] && [ ! -s "$TMP/hoch.txt" ] && { log "GRÜN unverändert live, sha ${SOLL:0:12}"; echo "GRÜN ${SOLL}" > "$HOME_SW/status/feed_status.txt"; exit 0; }
 echo "/pinterest/pins.xml|$TMP/pins.xml" >> "$TMP/hoch.txt"   # XML zuletzt: erst Bilder, dann Feed
 
