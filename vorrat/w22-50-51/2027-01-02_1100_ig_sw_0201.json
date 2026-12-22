@@ -1,0 +1,24 @@
+{
+ "termin": "2027-01-02T11:00:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/w22-51/W22-51-SW-0201-1.jpg",
+  "ig45/w22-51/W22-51-SW-0201-2.jpg",
+  "ig45/w22-51/W22-51-SW-0201-3.jpg",
+  "ig45/w22-51/W22-51-SW-0201-4.jpg"
+ ],
+ "sha256": [
+  "fb68031b8409ed90828454b2b1d9b972d4539267c9480fd55ab36bc5816f93ec",
+  "d697580fab3576a1ab828d88d0fd12c0762845780a981c1fdc815a3c567f5ff2",
+  "67285b52fa8e2d06ed20fdf8b3d60fa0d87c353b8a9d107325dece8052a3e5c7",
+  "663f8d7bcb055ec75de71524db867d5b3b3782050a42c57013a8d67e2a69f767"
+ ],
+ "text": "Werbung · Ihr Router leuchtet. Ist damit auch das Internet zurück? Der Router braucht Strom bei Ihnen zu Hause. Für die Verbindung nach draußen muss auch das Netz Ihres Anbieters funktionieren. Trennen Sie diese beiden Fragen, wenn Sie Ihren Arbeitsplatz planen. Text mit KI-Unterstützung.",
+ "ki": false,
+ "alt_text": [
+  "Ein Router mit Funkwellen und die Frage: Schon wieder online?",
+  "Karte „Zu Hause“: Router mit Strom und einem Haken.",
+  "Karte „Beim Anbieter“: Netzwolke mit Fragezeichen.",
+  "Router und Netzwolke mit Fragezeichen nebeneinander. Router versorgt, Internet noch offen."
+ ]
+}
