@@ -13,7 +13,7 @@ Bei Fehler 500 beim Veröffentlichen wird NICHT erneut versucht: Datei wird nach
 erst im Profil nachsehen (Reel kann trotz 500 live sein), sonst Doppelpost.
 Es gibt kein KI-Label in der API: bei "ki": true wird der Hinweis an den Text gehängt.
 """
-import json, os, shutil, sys, time, urllib.parse, urllib.request, urllib.error
+import hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -62,7 +62,28 @@ def warte(cid, tok):
     raise RuntimeError("Zeitüberschreitung bei der Verarbeitung")
 
 
+def pruefe_medien(job):
+    """Vor dem Versand jede Bild-URL abrufen: Status 200 und, falls im Job "sha256" (Liste je Datei) steht, Hash gleich.
+    Jede Abweichung wirft einen Fehler, dann wird nichts gesendet."""
+    hashes = job.get("sha256") or []
+    if job["typ"] != "reel" and hashes and len(hashes) != len(job["medien"]):
+        raise RuntimeError("Anzahl sha256 passt nicht zu medien")
+    for i, f in enumerate(job["medien"]):
+        u = BASIS + f
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, method="GET"), timeout=60) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"Medium {u}: HTTP {r.status}")
+                if hashes:
+                    h = hashlib.sha256(r.read()).hexdigest()
+                    if h != hashes[i].lower():
+                        raise RuntimeError(f"Medium {u}: SHA-256 {h} weicht ab")
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"Medium {u}: HTTP {e.code}, nichts gesendet")
+
+
 def posten(job, uid, tok):
+    pruefe_medien(job)
     text = job["text"] + (KI_HINWEIS if job.get("ki") else "")
     url = lambda f: BASIS + f
     if job["typ"] == "reel":
@@ -79,7 +100,7 @@ def posten(job, uid, tok):
 def main():
     import subprocess
     if (REPO / ".git").exists():
-        subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], check=False, timeout=120)
+        subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], check=True, timeout=120)  # Fehler = Abbruch, kein Weitersenden mit altem Stand
     tok, uid = env()
     s, j = call("GET", f"{API}/{uid}", {"fields": "username", "access_token": tok})
     if j.get("username") != ERWARTET:  # Konto-Prüfung vor jedem Lauf
@@ -94,7 +115,12 @@ def main():
         job = json.loads(f.read_text())
         if datetime.fromisoformat(job["termin"]) > jetzt:
             continue
-        s, j = posten(job, uid, tok)
+        try:
+            s, j = posten(job, uid, tok)
+        except RuntimeError as e:
+            if str(e).startswith("Medium ") or str(e).startswith("Anzahl sha256"):
+                sys.exit(f"ABBRUCH vor Versand, nichts gesendet: {e}")
+            raise
         ziel = "erledigt" if s == 200 else "pruefen"
         shutil.copy(str(f), STATUS / ziel / f.name)  # Repo bleibt unverändert, Zustand nur lokal
         print(f.name, s, "OK" if s == 200 else "PRÜFEN: erst im Profil nachsehen, nicht erneut senden", j)
