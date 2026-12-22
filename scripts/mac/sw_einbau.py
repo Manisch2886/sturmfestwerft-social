@@ -258,7 +258,7 @@ def zuruecknehmen(paket):
     if not p.is_file():
         return None
     log = json.loads(p.read_text())
-    behalten = []
+    behalten, in_schlange = [], namen(QUEUE)
     for n, h in log["jobs"].items():
         f = QUEUE / n
         if f.is_file():
@@ -268,7 +268,9 @@ def zuruecknehmen(paket):
                 behalten.append(n)
     for n in log["sperren"]:
         f = STATUS / "pruefen" / n
-        if f.is_file():
+        if n in in_schlange:
+            print(f"  Sperre bleibt, die Datei liegt in der Warteschlange: {n}")
+        elif f.is_file():
             f.unlink()
     pull_zurueck(log)
     p.unlink()
@@ -333,7 +335,7 @@ def einbauen(a):
 
 
 def beleg(a):
-    offen = 0
+    offen = ausstehend = 0
     for q in PAKETE[a.paket]:
         n = Path(q).name
         wo = next((d for d in ("erledigt", "pruefen") if (STATUS / d / n).is_file()), None)
@@ -341,10 +343,11 @@ def beleg(a):
         print(f"  {n}: " + ({"erledigt": f"gesendet, verbucht {berlin(t)}", "pruefen": f"UNKLAR seit {berlin(t)}, erst im Profil nachsehen, nie erneut senden"}[wo]
                             if wo else "noch nicht gesendet"))
         offen += wo != "erledigt"
+        ausstehend += wo is None
     p = logdatei(a.paket)
     if p.is_file():
         log = json.loads(p.read_text())
-        if log.get("remote") and not offen:
+        if log.get("remote") and not ausstehend:  # auch bei UNKLAR: der Sender fasst Verbuchtes nicht mehr an
             pull_zurueck(log)
             p.write_text(json.dumps(log, indent=1))
             print("  Abruf des Senders wieder auf Netz gestellt")
@@ -389,7 +392,7 @@ def main():
                 print("RÜCKWEG: nichts eingebaut, nichts zu tun")
                 return 0
             log, behalten = r
-            print(f"RÜCKWEG GRÜN: {len(log['jobs']) - len(behalten)} Jobdatei(en) entfernt, {len(log['sperren'])} eigene Sperren gelöst")
+            print(f"RÜCKWEG GRÜN: {len(log['jobs']) - len(behalten)} Jobdatei(en) entfernt, {len([n for n in log['sperren'] if not (STATUS / 'pruefen' / n).is_file()])} eigene Sperren gelöst")
             if behalten:
                 print("  NICHT entfernt, weil verändert:", ", ".join(behalten))
                 return 1

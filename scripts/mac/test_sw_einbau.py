@@ -174,6 +174,16 @@ def main():
     v = m.stand()
     m.lauf(*E, "--pull", "lokal")
     ok("PULL=lokal: Rückweg bytegleich", m.lauf("rueckweg", "SW01") == 0 and m.stand() == v, m)
+    m = Mac(B)
+    m.lauf(*E, "--pull", "lokal")
+    shutil.copy(m.r / "warteschlange" / SW01, m.s / "status/pruefen" / SW01)
+    ok("PULL=lokal und UNKLAR: Beleg bleibt offen, stellt den Abruf aber zurück", m.lauf("beleg", "SW01") == 1 and "UNKLAR" in m.aus and m.stand()["remote"] == "origin", m)
+    m = Mac(B)
+    for f in (m.r / "warteschlange_pausiert").glob("*.json"):
+        shutil.copy(f, m.r / "warteschlange" / f.name)
+    m.lauf(*E)
+    ok("Altbeiträge in der Schlange: Rückweg behält die Sperren", m.lauf("rueckweg", "SW01") == 0 and "Sperre bleibt" in m.aus and "0 eigene Sperren gelöst" in m.aus and SW01 not in m.schlange(), m)
+    ok("danach sendet der echte Sender keinen Altbeitrag", "VEROEFFENTLICHT" not in m.senden("2026-12-27T12:00:00+01:00"))
     # STOPP-Fälle
     m = Mac(B)
     rot("nach 18:20", m, *E, text="zu spät", jetzt="2026-12-23T18:21:00+01:00")
