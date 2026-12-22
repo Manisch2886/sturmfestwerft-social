@@ -13,7 +13,7 @@ Bei Fehler 500 beim Veröffentlichen wird NICHT erneut versucht: Datei wird nach
 erst im Profil nachsehen (Reel kann trotz 500 live sein), sonst Doppelpost.
 Es gibt kein KI-Label in der API: bei "ki": true wird der Hinweis an den Text gehängt.
 """
-import json, os, shutil, sys, time, urllib.parse, urllib.request, urllib.error
+import hashlib, json, os, shutil, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -76,8 +76,22 @@ def posten(job, uid, tok):
     return call("POST", f"{API}/{uid}/media_publish", {"creation_id": cid, "access_token": tok})
 
 
+def pruefe_hashes(job):
+    """Prüft optionales Feld sha256 (Liste, gleiche Reihenfolge wie medien) gegen die Dateien im Repo-Klon."""
+    soll = job.get("sha256")
+    if not soll:
+        return
+    if len(soll) != len(job["medien"]):
+        raise RuntimeError("sha256 und medien haben unterschiedliche Länge")
+    for m, h in zip(job["medien"], soll):
+        ist = hashlib.sha256((REPO / m).read_bytes()).hexdigest()
+        if ist != h:
+            raise RuntimeError(f"Hash falsch bei {m}: {ist} statt {h}")
+
+
 def main():
     import subprocess
+    trocken = "--trocken" in sys.argv
     if (REPO / ".git").exists():
         subprocess.run(["git", "-C", str(REPO), "pull", "--ff-only", "-q"], check=False, timeout=120)
     tok, uid = env()
@@ -92,8 +106,13 @@ def main():
         if f.name in bekannt:
             continue
         job = json.loads(f.read_text())
+        if trocken:  # zeigt alle offenen Jobs (auch künftige), prüft Hashes, sendet nichts
+            pruefe_hashes(job)
+            print("TROCKEN:", f.name, job["typ"], job["termin"], job["medien"], "Hashes OK" if job.get("sha256") else "ohne Hash", "– nichts gesendet")
+            continue
         if datetime.fromisoformat(job["termin"]) > jetzt:
             continue
+        pruefe_hashes(job)  # bei falschem Hash Abbruch vor jedem Senden
         s, j = posten(job, uid, tok)
         ziel = "erledigt" if s == 200 else "pruefen"
         shutil.copy(str(f), STATUS / ziel / f.name)  # Repo bleibt unverändert, Zustand nur lokal
