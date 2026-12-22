@@ -31,6 +31,8 @@ PAKETE = {
     "JANUAR": {"w22-50-51/2027-01-02_1100_ig_sw_0201.json": "89a03df8be48781c84c9d356a9bd6df72b7ec59eb15fd294506400e29b13f9a6",
                "w22-50-51/2027-01-09_1100_ig_sw_0901.json": "856f2d41075c523f25cb1efae102d1eac25b1a0c1fa66e58448d022a96def26e"},
 }
+ANTRAG = 7958508732  # Kommentar, mit dem die Stufe 2 beantragt wurde: eine Freigabe kommt danach und hat eine höhere Nummer
+ROT_ZEIT = datetime(2026, 12, 23, 18, 30, tzinfo=BER)  # zu dieser Zeit ist ohne Sperre sicher ein Altbeitrag fällig
 ALT = re.compile(r"2026-12-(1[3-9]|2[0-6])_ig_(0[2-9]|1[0-5])\.json")
 
 
@@ -113,11 +115,13 @@ def pruefe_agent():
     if not p.is_file():
         raise Stopp(f"{p} fehlt")
     pl = plistlib.loads(p.read_bytes())
-    text = " ".join(pl.get("ProgramArguments") or [pl.get("Program", "")]).replace("$HOME", str(Path.home())).replace("~/", str(Path.home()) + "/")
+    text = " ".join(pl.get("ProgramArguments") or [pl.get("Program", "")]).replace("${HOME}", str(Path.home())).replace("$HOME", str(Path.home())).replace("~/", str(Path.home()) + "/")
     m = re.search(r"([^\s'\";]*social_post\.py)", text)
-    if not m or not Path(m.group(1)).is_file():
+    cd = re.search(r"(?:^|[\s;&'\"])cd\s+[\"']?([^\s'\";&]+)", text)  # „cd ORDNER && python3 scripts/social_post.py“
+    pfad = Path(cd.group(1) if cd else pl.get("WorkingDirectory", "/"), m.group(1)) if m else None
+    if not pfad or not pfad.is_file():
         raise Stopp("social_post.py steht nicht im LaunchAgent oder fehlt")
-    pfad = Path(m.group(1)).resolve()
+    pfad = pfad.resolve()
     if pfad != (REPO / "scripts" / "social_post.py").resolve():
         raise Stopp(f"LaunchAgent startet ein anderes Skript: {pfad}")
     if not pl.get("StartInterval") or pl["StartInterval"] > 900:
@@ -153,8 +157,8 @@ def pull_netz():
 def lage(a):
     """Alles prüfen, nichts ändern. Gibt das Nötige zum Einbauen zurück."""
     jetzt = datetime.fromisoformat(a.jetzt) if a.jetzt else datetime.now(timezone.utc)
-    if a.paket == "JANUAR" and not re.fullmatch(r"\d{9,12}", a.freigabe or ""):
-        raise Stopp("Freigabe-ID der Zentrale (Kommentar mit Stufe 2) fehlt")
+    if a.paket == "JANUAR" and not (re.fullmatch(r"\d{9,12}", a.freigabe or "") and int(a.freigabe) > ANTRAG):
+        raise Stopp("Freigabe-ID der Zentrale (Kommentar mit Stufe 2, neuer als der Antrag 7958508732) fehlt")
     neu = {}
     for q, h in PAKETE[a.paket].items():
         b = (QUELLE / q).read_bytes()
@@ -190,7 +194,7 @@ def lage(a):
     ist = {p.name: p.read_bytes() for p in QUEUE.glob("*.json")}
     verbucht = namen(STATUS / "erledigt") | namen(STATUS / "pruefen")
     erlaubt = set(a.erlaubt) | ({SW01} if a.paket == "JANUAR" else set())
-    fremd = sorted(set(ist) - set(alt) - set(neu) - erlaubt)
+    fremd = sorted(set(ist) - set(alt) - set(neu) - erlaubt - verbucht)  # Verbuchtes sendet der Sender nie wieder
     if fremd:
         raise Stopp(f"unbekannte Datei in der Warteschlange: {', '.join(fremd)}")
     for n, b in neu.items():
@@ -204,13 +208,12 @@ def lage(a):
     print(f"  schon verbucht: {', '.join(sorted(verbucht)) or 'nichts'}")
     fehlt = sorted(set(alt) - verbucht)
 
-    # Gegenprobe rot: ohne Sperre und mit zurückgeholten Altbeiträgen darf NICHT der neue Beitrag vorn stehen
-    erster = min(datetime.fromisoformat(json.loads(b)["termin"]) for b in neu.values())
-    if fehlt:
-        f = trockenlauf(sender, {**alt, **neu}, verbucht, erster)
-        if not f or f[0][1] in neu:
-            raise Stopp("Gegenprobe ohne Sperre hat keinen Altbeitrag gewählt, der Trockenlauf misst nicht")
-        print(f"  Gegenprobe ohne Sperre: rot wie erwartet, der Sender nähme {f[0][1]}")
+    # Gegenprobe rot: ohne Sperre und mit zurückgeholten Altbeiträgen muss der Trockenlauf einen Altbeitrag melden.
+    # Unabhängig vom Stand am Mac gerechnet, sonst fände die Gegenprobe nichts, wenn schon die meisten gesperrt sind.
+    f = trockenlauf(sender, {**alt, **neu}, verbucht - set(alt), ROT_ZEIT)
+    if not f or f[0][1] not in alt:
+        raise Stopp("Gegenprobe ohne Sperre hat keinen Altbeitrag gewählt, der Trockenlauf misst nicht")
+    print(f"  Gegenprobe ohne Sperre: rot wie erwartet, der Sender nähme {f[0][1]}")
     m = lade_sender(sender)
     if not a.ohne_netz:
         for n, b in neu.items():
@@ -378,6 +381,9 @@ def main():
         if a.befehl == "beleg":
             return beleg(a)
         if a.befehl == "rueckweg":
+            weg = namen(STATUS / "erledigt") | namen(STATUS / "pruefen")
+            if logdatei(a.paket).is_file() and all(Path(q).name in weg for q in PAKETE[a.paket]):
+                raise Stopp("schon gesendet oder unklar verbucht, die Sperren bleiben. Bitte beleg ausführen")
             r = zuruecknehmen(a.paket)
             if r is None:
                 print("RÜCKWEG: nichts eingebaut, nichts zu tun")

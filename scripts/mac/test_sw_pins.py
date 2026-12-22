@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 W = Path(__file__).resolve().parents[2]
-ID = "7958508732"
+ID = "7999999999"
 
 
 class Fall:
@@ -73,11 +73,18 @@ def fremd(f):
     (p / "pins.xml").write_text('<guid isPermaLink="false">sw-pin-2027-01-08-01</guid>')
 
 
+def sperre(f):
+    (f.t / "home/sturmfestwerft_social/status/feed.lock").mkdir(parents=True)
+
+
 X = "pinterest/pins.xml"
 FAELLE = [
     kette,
     lambda: rot("Freigabe fehlt", "FREIGABE", freigabe=None),
     lambda: rot("Freigabe ist keine Kommentar-ID", "keine gültige", freigabe="ja"),
+    lambda: rot("Antrag statt Freigabe", "keine gültige", freigabe="7958508732"),
+    lambda: rot("Dezember-Freigabe für Januar", "keine gültige", freigabe="7895659130"),
+    lambda: rot("alte feed.lock", "feed.lock liegt noch da", vor=sperre),
     lambda: rot("Titel geändert", "nicht die geprüfte Fassung", vor=lambda f: f.ersetze(X, "Wie lange leuchtet die Leselampe?", "Wie lange?")),
     lambda: rot("Ziel geändert", "nicht die geprüfte Fassung", vor=lambda f: f.ersetze(X, "umschaltzeit/</link>", "andere/</link>")),
     lambda: rot("Bild geändert", "Bild zu", vor=bild),

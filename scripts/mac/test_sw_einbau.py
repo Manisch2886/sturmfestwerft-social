@@ -138,7 +138,7 @@ def main():
     ok("Prüfen ändert nichts", m.lauf("pruefen", "SW01") == 0 and "PRÜFUNG GRÜN" in m.aus and m.stand() == v, m)
     c = m.lauf(*E)
     ok("Einbau SW 01 grün, nur SW 01 in der Schlange", c == 0 and "EINBAU GRÜN" in m.aus and m.schlange() == [SW01], m)
-    ok("Trockenlauf zeigt genau SW 01 um 18:30", "TROCKENLAUF: 23.12. 18:30 " + SW01 in m.aus and "genau 1 Beitrag" in m.aus and "rot wie erwartet, der Sender nähme 2026-12-20_ig_09" in m.aus, m)
+    ok("Trockenlauf zeigt genau SW 01 um 18:30", "TROCKENLAUF: 23.12. 18:30 " + SW01 in m.aus and "genau 1 Beitrag" in m.aus and "rot wie erwartet, der Sender nähme 2026-12-1" in m.aus, m)
     ok("alle 14 Altbeiträge verbucht, keiner gelöscht", len(list((m.s / "status").rglob("2026-12-*_ig_[01]*.json"))) == 14 and len(list((m.r / "warteschlange_pausiert").iterdir())) == 14)
     beispiel = m.aus
     n = m.stand()
@@ -152,6 +152,7 @@ def main():
     a = [m.senden(f"2026-12-23T{z}:00+01:00") for z in ("18:29", "18:30", "18:45", "19:00")] + [m.senden("2026-12-27T12:00:00+01:00")]
     ok("echter Sender mit zurückgeholten Altbeiträgen: 18:29 nichts, 18:30 SW 01, danach nichts", ["VEROEFFENTLICHT" in x for x in a] == [False, True, False, False, False] and SW01 in a[1])
     ok("Beleg nach dem Versand grün", m.lauf("beleg", "SW01") == 0 and "BELEG GRÜN" in m.aus, m)
+    rot("Rückweg nach dem Versand", m, "rueckweg", "SW01", text="schon gesendet")
     rot("nach dem Versand noch einmal einbauen", m, *E, text="schon verbucht")
     m = Mac(B)
     x = m.r / "warteschlange"
@@ -209,11 +210,24 @@ def main():
     rot("Fehler mitten im Einbau rollt alles zurück", m, *E, text="ZURÜCKGEROLLT", code=2,
         extra="_a = e.auswahl; z = []\ndef k(*a):\n    z.append(1)\n    if len(z) > 1: raise e.Stopp('Probe')\n    return _a(*a)\ne.auswahl = k")
     rot("Sperre ausgebaut", m, *E, text="der Sender nähme", extra="_t = e.trockenlauf\ne.trockenlauf = lambda p, d, v, z: _t(p, d, {n for n in v if '_ig_1' not in n}, z)")
+    m = Mac(B)
+    for f in sorted((m.r / "warteschlange_pausiert").glob("*.json"))[:11]:
+        shutil.copy(f, m.s / "status/pruefen" / f.name)
+    ok("nur noch ig_13 bis ig_15 ungesperrt: kein falscher STOPP", m.lauf(*E) == 0 and "neu gesperrt: 3" in m.aus, m)
+    m = Mac(B)
+    m.plist('cd "$HOME/sturmfestwerft_social/repo" && /usr/bin/env python3 scripts/social_post.py')
+    ok("LaunchAgent mit cd und relativem Pfad wird erkannt", m.lauf(*E) == 0, m)
+    m = Mac(B)
+    for o in ("repo/warteschlange", "status/erledigt"):
+        (m.s / o / "2026-12-22_1200_ig_sw05.json").write_text('{"termin":"2026-12-22T12:00:00+01:00"}')
+    ok("schon gesendete fremde Datei stört nicht und wird nicht gesendet", m.lauf(*E) == 0 and "genau 1 Beitrag" in m.aus, m)
     m = Mac(B, exit_status=256)
     ok("letzter Senderlauf fehlerhaft: eingebaut, Exit 3 mit Hinweis", m.lauf(*E) == 3 and "EINGEBAUT, ABER" in m.aus, m)
     # Januar
-    JA = ("einbauen", "JANUAR", "--freigabe", "7958508732")
+    JA = ("einbauen", "JANUAR", "--freigabe", "7999999999")
     m = Mac(B)
+    for i, w in (("7958508732", "der Antrag selbst"), ("7895659130", "die Dezember-Freigabe")):
+        rot(f"Januar mit falscher ID ({w})", m, "einbauen", "JANUAR", "--freigabe", i, text="Freigabe-ID")
     rot("Januar ohne Freigabe-ID", m, "einbauen", "JANUAR", text="Freigabe-ID")
     m.lauf(*E)
     m.senden("2026-12-23T18:30:00+01:00")

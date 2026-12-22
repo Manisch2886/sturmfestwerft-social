@@ -16,6 +16,8 @@ case "$GUID" in sw-pin-2027-*)
     python3 -I "$W/scripts/mac/pins_januar.py" freigeben "$FREIGABE" || stopp "Freigabe nicht eingetragen"
   fi;;
 esac
+L="$HOME/sturmfestwerft_social/status/feed.lock"
+[ ! -d "$L" ] || stopp "$L liegt noch da: ein anderer Lauf ist aktiv oder wurde hart abgebrochen. Nach 10 Minuten mit rmdir entfernen"
 echo "PINS: fällig $GUID, Soll $SOLL"
 FEED_REPO="$W" FEED_NOPULL=1 FEED_ERWARTE_GUID="$GUID" FEED_SOLL_SHA="$SOLL" bash "$W/scripts/feed/feed_hochladen.sh" "$M" || stopp "Feed-Skript nicht grün (Grund steht darüber)"
 A="$HOME/sturmfestwerft_social/status/feed_status.txt"

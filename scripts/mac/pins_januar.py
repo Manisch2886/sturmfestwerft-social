@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 BER = ZoneInfo("Europe/Berlin")
 W = Path(__file__).resolve().parents[2]
 FEED, REF, SOLL, TAB = W / "pinterest/pins.xml", W / "pinterest/ITEMHASH.tsv", W / "scripts/mac/PINS_JANUAR.tsv", W / "scripts/mac/SOLL_FEED.tsv"
+ANTRAG = 7958508732  # wie in sw_einbau.py
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
@@ -19,8 +20,8 @@ def zeilen(p):
 
 
 def freigeben(kid):
-    if not re.fullmatch(r"\d{9,12}", kid):
-        sys.exit("STOPP: keine gültige Kommentar-ID")
+    if not re.fullmatch(r"\d{9,12}", kid) or int(kid) <= ANTRAG:
+        sys.exit(f"STOPP: keine gültige Kommentar-ID (die Freigabe muss neuer sein als der Antrag {ANTRAG})")
     t, ref = FEED.read_text(encoding="utf-8"), REF.read_text(encoding="utf-8")
     for guid, berlin, h_item, bild, h_bild in zeilen(SOLL):
         it = [i for i in re.findall(r"<item>.*?</item>", t, re.S) if f">{guid}</guid>" in i]
