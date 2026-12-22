@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Januar-Pins (W22-50) im Feed freischalten und den Sollwert zur Uhrzeit nennen. Arbeitet nur in der eigenen Kopie des Repos.
-  pins_januar.py freigeben <Kommentar-ID der Stufe 2>   trägt die ID bei den 10 Pins ein und ergänzt ITEMHASH.tsv
+  pins_januar.py freigeben <ID> [<guid>=<ID> ...]       trägt die Kommentar-ID der Stufe 2 ein und ergänzt ITEMHASH.tsv.
+      Ein Pin, der nach dieser Freigabe geändert wurde (Spalte freigabe_nach), braucht seine eigene, neuere ID. Fehlt sie,
+      bleibt er gesperrt und damit der Feed ab seinem Vortag.
   pins_januar.py soll [ISO-Zeit]                        gibt „<guid des nächsten Pins> <sha256 des Feeds>“ aus
   pins_januar.py tabelle                                rechnet SOLL_FEED.tsv neu (nur beim Bauen)"""
 import hashlib, re, subprocess, sys, tempfile
@@ -19,22 +21,30 @@ def zeilen(p):
     return [z.split("\t") for z in p.read_text(encoding="utf-8").splitlines()[1:]]
 
 
-def freigeben(kid):
+def freigeben(kid, *einzeln):
     if not re.fullmatch(r"\d{9,12}", kid) or int(kid) <= ANTRAG:
         sys.exit(f"STOPP: keine gültige Kommentar-ID (die Freigabe muss neuer sein als der Antrag {ANTRAG})")
+    einzeln = dict(e.split("=", 1) for e in einzeln)
+    offen = []
     t, ref = FEED.read_text(encoding="utf-8"), REF.read_text(encoding="utf-8")
-    for guid, berlin, h_item, bild, h_bild in zeilen(SOLL):
+    for guid, berlin, h_item, bild, h_bild, nach in zeilen(SOLL):
         it = [i for i in re.findall(r"<item>.*?</item>", t, re.S) if f">{guid}</guid>" in i]
         if len(it) != 1 or sha(it[0].encode()) != h_item:
             sys.exit(f"STOPP: {guid} ist nicht die geprüfte Fassung oder schon freigegeben")
         if sha((W / bild).read_bytes()) != h_bild:
             sys.exit(f"STOPP: Bild zu {guid} weicht ab")
-        neu = it[0].replace("</guid>\n", f"</guid>\n<freigabe>{kid}</freigabe>\n", 1)
+        k = einzeln.get(guid, kid)
+        if not re.fullmatch(r"\d{9,12}", k) or int(k) <= int(nach):
+            offen.append(guid)
+            continue
+        neu = it[0].replace("</guid>\n", f"</guid>\n<freigabe>{k}</freigabe>\n", 1)
         t = t.replace(it[0], neu)
-        ref += "\t".join((guid, berlin, kid, sha(neu.encode()), bild, h_bild)) + "\n"
+        ref += "\t".join((guid, berlin, k, sha(neu.encode()), bild, h_bild)) + "\n"
     FEED.write_text(t, encoding="utf-8")
     REF.write_text(ref, encoding="utf-8")
-    print(f"freigegeben: {len(zeilen(SOLL))} Januar-Pins mit {kid}")
+    print(f"freigegeben: {len(zeilen(SOLL)) - len(offen)} Januar-Pins mit {kid}" + (f", einzeln: {einzeln}" if einzeln else ""))
+    for g in offen:
+        print(f"OHNE FREIGABE: {g} (nachträglich geändert, braucht eine neuere Kommentar-ID)")
 
 
 def soll(jetzt):
@@ -64,8 +74,8 @@ def tabelle():
 
 if __name__ == "__main__":
     b = sys.argv[1] if len(sys.argv) > 1 else ""
-    if b == "freigeben" and len(sys.argv) == 3:
-        freigeben(sys.argv[2])
+    if b == "freigeben" and len(sys.argv) >= 3:
+        freigeben(*sys.argv[2:])
     elif b == "soll":
         s = soll(datetime.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else datetime.now(BER))
         print(*(s or ("KEINER", "-")))
