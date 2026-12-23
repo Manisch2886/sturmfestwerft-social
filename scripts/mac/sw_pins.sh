@@ -20,7 +20,8 @@ case "$GUID" in sw-pin-2027-*)
   fi;;
 esac
 L="$HOME/sturmfestwerft_social/status/feed.lock"
-[ ! -d "$L" ] || stopp "$L liegt noch da: ein anderer Lauf ist aktiv oder wurde hart abgebrochen. Nach 10 Minuten mit rmdir entfernen"
+[ -n "$(find "$L" -maxdepth 0 -mmin +30 2>/dev/null)" ] && rmdir "$L" 2>/dev/null && echo "alte Sperre gelöst"   # wie feed_hochladen.sh
+[ ! -d "$L" ] || stopp "$L liegt noch da: ein anderer Lauf ist aktiv oder wurde hart abgebrochen. Später wiederholen, nach 30 Minuten löst sie sich von selbst"
 echo "PINS: fällig $GUID, Soll $SOLL"
 FEED_REPO="$W" FEED_NOPULL=1 FEED_ERWARTE_GUID="$GUID" FEED_SOLL_SHA="$SOLL" bash "$W/scripts/feed/feed_hochladen.sh" "$M" || stopp "Feed-Skript nicht grün (Grund steht darüber)"
 A="$HOME/sturmfestwerft_social/status/feed_status.txt"

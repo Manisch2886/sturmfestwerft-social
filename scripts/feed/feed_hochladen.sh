@@ -39,7 +39,7 @@ QUELLE="$REPO/pinterest/pins.xml"
 [ -f "$QUELLE" ] || rot "pinterest/pins.xml fehlt im Repo (noch nicht freigegeben/gemergt)"
 python3 -I "$REPO/pinterest/pruefen.py" "$QUELLE" > "$TMP/pruef.txt" 2>&1 || rot "Quellprüfung: $(tail -1 "$TMP/pruef.txt")"
 python3 -I "$HIER/feed_filter.py" "$QUELLE" "$TMP/pins.xml" "$TMP/bilder.txt" "$VORLAUF" ${FEED_JETZT:+"$FEED_JETZT"} > "$TMP/filter.txt" 2>&1 \
-  || { grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done; grep -q '^LEER' "$TMP/filter.txt" && { log "nichts fällig ($(cat "$TMP/filter.txt"))"; exit 0; }; rot "Filter: $(tail -1 "$TMP/filter.txt")"; }
+  || { grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done; grep -q '^LEER' "$TMP/filter.txt" && ! grep -q '^MELDUNG' "$TMP/filter.txt" && { log "nichts fällig ($(cat "$TMP/filter.txt"))"; exit 0; }; rot "Filter: $(tail -1 "$TMP/filter.txt")"; }
 grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done
 python3 -I "$REPO/pinterest/pruefen.py" "$TMP/pins.xml" > /dev/null 2>&1 || rot "Live-Fassung besteht Prüfung nicht"
 SOLL=$(sha "$TMP/pins.xml")

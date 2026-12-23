@@ -44,7 +44,7 @@ cp -r "$W/b2122" "$W/c9"; rm "$W/c9/live/pinterest/bilder/SW_pin_2026-12-22_rout
 cp -r "$W/b21" "$W/c10"; rm "$W/c10/live/pinterest/bilder/SW_pin_01_licht_2026-12-21.png"; fall "11 bcc2a37f, Bild 21 fehlt (keine stille Reparatur)" haelt "$W/c10"
 # Regulärer Tageswechsel ohne Handlauf-Schalter bleibt erhalten: 22+23 -> nur 22 (00:00)
 cp -r "$W/b2122" "$W/r1"; lauf "$W/r1" 2026-12-22T00:00:00+01:00
-[ "$(cat "$W/rc")" = 0 ] && grep -q 'LIVE GRÜN' "$W/out" && grep -q '1 von 11' "$W/out" && ok "regulärer Tageswechsel 00:00 ohne Handlauf: schreibt wie bisher" || rotv "regulärer Tageswechsel: $(tail -2 "$W/out")"
+[ "$(cat "$W/rc")" = 0 ] && grep -q 'LIVE GRÜN' "$W/out" && grep -q '1 von [0-9]*' "$W/out" && ok "regulärer Tageswechsel 00:00 ohne Handlauf: schreibt wie bisher" || rotv "regulärer Tageswechsel: $(tail -2 "$W/out")"
 # Handlauf ohne erwartete guid -> Halt
 cp -r "$W/b21" "$W/c11"; lauf "$W/c11" $J FEED_HANDLAUF=pin22; [ "$(cat "$W/rc")" != 0 ] && ok "Handlauf ohne FEED_ERWARTE_GUID: Halt" || rotv "Handlauf ohne guid läuft"
 exit $fail

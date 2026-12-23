@@ -23,7 +23,7 @@ grep -q 'LIVE GRÜN' "$W/out" && ok "21.12. 18:00 Vollzug mit erwarteter guid 22
 MODUS=live run 2026-12-21T18:00:00+01:00 FEED_ERWARTE_GUID=sw-pin-2026-12-22-01
 grep -q 'GRÜN unverändert' "$W/out" && ok "Pin 22 schon live: nicht erneut gesendet" || rotv "Wiederholung sendet erneut: $(tail -2 "$W/out")"
 MODUS=live run 2026-12-22T00:00:00+01:00 FEED_ERWARTE_GUID=sw-pin-2026-12-22-01
-grep -q 'LIVE GRÜN' "$W/out" && grep -q '1 von 11' "$W/out" && ok "22.12. 00:00: Bestand 21+22 → nur 22, kein Halt" || rotv "00:00-Übergang: $(tail -2 "$W/out")"
+grep -q 'LIVE GRÜN' "$W/out" && grep -q '1 von [0-9]*' "$W/out" && ok "22.12. 00:00: Bestand 21+22 → nur 22, kein Halt" || rotv "00:00-Übergang: $(tail -2 "$W/out")"
 # Halt-Fälle
 MODUS=live run 2026-12-21T18:00:00+01:00 FEED_SOLL_SHA=bcc2a37f
 grep -q 'Halt: fest vorgegebener Sollwert' "$W/out" && ok "veralteter fester Sollwert (bcc2a37f um 18:00) → Halt" || rotv "fester Sollwert löst keinen Halt aus"

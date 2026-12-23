@@ -12,6 +12,8 @@ stopp() { echo "STOPP: $*"; exit 1; }
 [ "$W" != "$(cd "$H/repo" 2>/dev/null && pwd -P)" ] || stopp "nicht im Ordner des Senders starten"
 geladen() { launchctl list "$DIENST" >/dev/null 2>&1; }
 
+faellig() { [ "$(python3 -I "$W/scripts/mac/pins_januar.py" soll ${FEED_JETZT:+"$FEED_JETZT"} | cut -d" " -f1)" != KEINER ]; }
+
 livegang() {  # Nachweis: ./hochladen.sh messen war in einem der beiden Paketordner grün
   [ "${LIVEGANG:-}" = keiner ] && { echo "LIVEGANG: heute keiner geplant (von Hand gesetzt)"; return 0; }
   for p in f0fa55f 6c11016; do
@@ -22,6 +24,7 @@ livegang() {  # Nachweis: ./hochladen.sh messen war in einem der beiden Paketord
 
 an() {
   livegang
+  faellig || stopp "gerade ist kein Pin fällig, der Dienst hätte nichts zu tun"
   bash "$W/scripts/mac/sw_pins.sh" probe || stopp "Probe nicht grün, Dienst nicht eingeschaltet"
   C="$(git -C "$W" rev-parse HEAD)" || stopp "Commit nicht lesbar"
   if geladen; then launchctl unload "$PL" 2>/dev/null; geladen && stopp "der alte Dienst lässt sich nicht ausschalten"; fi
@@ -42,7 +45,8 @@ an() {
 
 case "$M" in
   probe) bash "$W/scripts/mac/sw_pins.sh" probe || exit 1 ;;
-  live) livegang; bash "$W/scripts/mac/sw_pins.sh" live || exit 1; echo "FEED GRÜN: wiederhergestellt und gemessen" ;;
+  live) livegang; faellig || { echo "FEED: gerade ist kein Pin fällig, nichts hochgeladen, nichts gemessen"; exit 0; }
+    bash "$W/scripts/mac/sw_pins.sh" live || exit 1; echo "FEED GRÜN: wiederhergestellt und gemessen" ;;
   an) an ;;
   aus) if geladen; then launchctl unload "$PL"; fi; geladen && stopp "Dienst läuft noch"; rm -f "$PL"; echo "DIENST AUS: der Live-Feed bleibt stehen" ;;
   *) echo "Aufruf: sw_feed.sh probe | live | an | aus"; exit 2 ;;

@@ -80,6 +80,11 @@ def rettung():
     e.append(("zweiter Lauf: unverändert", f.lauf("live") == 0 and "unverändert live" in f.aus, f.aus))
     f = Fall("6c11016")
     e.append(("auch nach 6c11016, 13:00: Pins 23 und 24", f.lauf("live", "2026-12-23T13:00:00") == 0 and f.pins() == ["12-23-01", "12-24-01"], f.aus))
+    s = f.h / "sturmfestwerft_social/status/feed.lock"
+    s.mkdir()
+    os.utime(s, (1, 1))
+    e.append(("alte Sperre blockiert live nicht", f.lauf("live", "2026-12-23T13:00:00") == 0 and "alte Sperre gelöst" in f.aus, f.aus))
+    e.append(("02.01.: nichts fällig, kein falsches Grün", f.lauf("live", "2027-01-02T13:00:00") == 0 and "FEED GRÜN" not in f.aus and "nichts hochgeladen" in f.aus, f.aus))
     f = Fall(None)
     e.append(("ohne Livegang nur mit LIVEGANG=keiner", f.lauf("live", LIVEGANG="keiner") == 0 and f.pins() == ["12-23-01"], f.aus))
     return e
@@ -91,6 +96,7 @@ def dienst():
     e.append(("Dienst an: erster Lauf grün, Pin 23 live", c == 0 and "DIENST GRÜN" in f.aus and f.pins() == ["12-23-01"], f.aus))
     kopf = subprocess.run(["git", "-C", str(f.r), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     e.append(("Dienst hängt am festen Commit", (f.h / "sturmfestwerft_social/repo_feed/.git").exists() and subprocess.run(["git", "-C", str(f.h / "sturmfestwerft_social/repo_feed"), "rev-parse", "HEAD"], capture_output=True, text=True).stdout == kopf, ""))
+    e.append(("Dienst holt nichts von GitHub", "FEED_NOPULL=1 " in (f.h / "Library/LaunchAgents/de.sturmfestwerft.feedupload.plist").read_text(), ""))
     soll = {23: "12-23-01", 24: "12-24-01", 25: "12-25-01", 26: "12-26-01", 27: "12-27-02", 28: "12-28-01", 29: "12-29-01", 30: "12-30-01", 31: "12-31-02"}
     for d in range(23, 32):
         c = f.dienstlauf(f"2026-12-{d}T12:45:00")
@@ -105,6 +111,12 @@ def dienst():
     e.append(("frische Sperre: Lauf wartet", f.dienstlauf("2026-12-28T18:00:00") == 0 and not f.pins(), f.aus))
     os.utime(s, (1, 1))
     e.append(("alte Sperre wird gelöst", f.dienstlauf("2026-12-28T18:00:00") == 0 and f.pins() == ["12-28-01", "12-29-01"], f.aus))
+    b = f.h / "sturmfestwerft_social/repo_feed/pinterest/ITEMHASH.tsv"
+    t = b.read_text()
+    b.write_text(t.splitlines()[0] + "\n")
+    st = f.h / "sturmfestwerft_social/status/feed_status.txt"
+    e.append(("alle Pins weichen ab: Status wird ROT", f.dienstlauf("2026-12-28T18:00:00") == 1 and st.read_text().startswith("ROT"), f.aus))
+    b.write_text(t)
     e.append(("Dienst noch einmal an: Stand wird ersetzt, alter bleibt liegen", f.lauf("an", "2026-12-28T18:00:00") == 0 and len(list((f.h / "sturmfestwerft_social").glob("repo_feed.alt-*"))) == 1, f.aus))
     e.append(("Dienst aus: Feed bleibt", f.lauf("aus") == 0 and not (f.h / "geladen").exists() and f.pins() == ["12-28-01", "12-29-01"], f.aus))
     return e
@@ -163,6 +175,7 @@ FAELLE = [
     lambda: rot("Bild geändert", "STOPP", vor=bild),
     lambda: rot("Freigabe geändert", "STOPP", vor=ersetze("pinterest/pins.xml", "12-23-01</guid>\n<freigabe>7895659130", "12-23-01</guid>\n<freigabe>7895659131")),
     lambda: rot("Freigabe fehlt", "STOPP", vor=ersetze("pinterest/pins.xml", "12-23-01</guid>\n<freigabe>7895659130</freigabe>\n", "12-23-01</guid>\n")),
+    lambda: rot("Dienst ohne fälligen Pin", "kein Pin fällig", "an", zeit="2027-01-02T13:00:00"),
     lambda: rot("Januar-Pin ohne Freigabe", "FREIGABE", zeit="2027-01-10T13:00:00"),
     lambda: rot("im Ordner des Senders", "nicht im Ordner des Senders", vor=posting),
     lambda: rot("Dienst liefert nichts", "DIENST UNGEKLÄRT", "an", exit_=3, STUMM="1"),
