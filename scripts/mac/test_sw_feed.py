@@ -3,6 +3,8 @@
 Aufruf im Repo: python3 -I scripts/mac/test_sw_feed.py [<bash>]     (<bash> z. B. eine selbst gebaute bash 3.2, wie am Mac)"""
 import hashlib, os, plistlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 W = Path(__file__).resolve().parents[2]
@@ -70,12 +72,32 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def zukunft(filter_datei=W / "scripts/feed/feed_filter.py"):
+    """Datumsangaben im Live-Feed, die in der Zukunft liegen, und lastBuildDate: beim Feed des Aufsatzfinders, der ankommt, gibt es beides nicht."""
+    funde, laeufe = [], 0
+    with tempfile.TemporaryDirectory() as d:
+        for tag in range(23, 32):
+            for uhr in ("00:00:00", "06:30:00", "12:29:59", "12:30:00", "23:59:59"):
+                j = datetime.fromisoformat(f"2026-12-{tag}T{uhr}+01:00")
+                subprocess.run([sys.executable, "-I", str(filter_datei), str(W / "pinterest/pins.xml"), d + "/x", d + "/b", "24", j.isoformat()], check=True, capture_output=True)
+                x = Path(d + "/x").read_text(encoding="utf-8")
+                laeufe += 1
+                funde += [f"{j}: {z}" for z in re.findall(r"<pubDate>([^<]+)<", x) if parsedate_to_datetime(z) > j]
+                funde += [f"{j}: lastBuildDate"] * ("<lastBuildDate>" in x)
+    return funde, laeufe
+
+
 def rettung():
     f, e = Fall(), []
+    funde, n = zukunft()
+    e.append((f"kein Datum aus der Zukunft im Feed ({n} Zeitpunkte 23. bis 31.12.)", not funde and n == 45, "\n".join(funde)))
+    alt = f.t / "ohne_datum.py"
+    alt.write_text((W / "scripts/feed/feed_filter.py").read_text(encoding="utf-8").replace('>= "2026-12-23"', '>= "2099"'), encoding="utf-8")
+    e.append(("Gegenprobe: alte Datumsregel wird rot", len(zukunft(alt)[0]) > 45, ""))
     e.append(("probe ändert nichts", f.lauf("probe") == 0 and not f.s.exists(), f.aus))
     c = f.lauf("live")
     e.append(("23.12. 06:30 nach 404: nur Pin 23, keine abgelaufenen", c == 0 and f.pins() == ["12-23-01"] and f.bilder() == ["2026-12-23"], f.aus))
-    e.append(("Feed hat den festen Sollwert ebe2dc5e", sha(f.s / "pins.xml").startswith("ebe2dc5e"), f.aus))
+    e.append(("Feed hat den festen Sollwert 8016ef71", sha(f.s / "pins.xml").startswith("8016ef71"), f.aus))
     e.append(("ohne <freigabe> im Live-Feed", "<freigabe>" not in (f.s / "pins.xml").read_text(), ""))
     e.append(("zweiter Lauf: unverändert", f.lauf("live") == 0 and "unverändert live" in f.aus, f.aus))
     f = Fall("6c11016")

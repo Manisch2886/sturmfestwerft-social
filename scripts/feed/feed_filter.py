@@ -4,7 +4,7 @@ höchstens VORLAUF Stunden in der Zukunft liegt (alte bleiben, eindeutige guid).
 und Liste der Bild-URLs. Aufruf: feed_filter.py <pins.xml> <ausgabe.xml> <bilderliste.txt> <vorlauf_h> [jetzt_iso]"""
 import hashlib, os, re, sys
 from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 
 quelle, aus, bilder, vorlauf = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
 jetzt = datetime.fromisoformat(sys.argv[5]) if len(sys.argv) > 5 else datetime.now(timezone.utc)
@@ -62,6 +62,13 @@ for it in items:
     frei.append((pd, tag, re.sub(r"<freigabe>.*?</freigabe>\n?", "", it, flags=re.S)))
 frei.sort(key=lambda x: x[0])  # ältestes zuerst; je Tag nur das erste
 frei = [(pd, it) for pd, tag, it in frei if not (tag in tage or tage.add(tag))]
+# (EIL-SW-FEED-RETTUNG, Feldvergleich mit dem Aufsatzfinder-Feed, der ankommt) Der Feed trägt nie ein Datum aus der Zukunft:
+# pubDate = Zeitpunkt, ab dem der Pin im Feed steht (Termin minus VORLAUF), kein lastBuildDate. Geprüft und gehasht wird
+# weiter das unveränderte Item der Quelle; Auswahl, Reihenfolge und Verfall richten sich nach dem Termin. Gilt für Läufe ab
+# 23.12.2026, damit die Belege der beiden Stände vom 21.12. (bcc2a37f, f304f165) nachrechenbar bleiben.
+if heute.isoformat() >= "2026-12-23":
+    kopf = re.sub(r"<lastBuildDate>[^<]*</lastBuildDate>\n?", "", kopf)
+    frei = [(pd, re.sub(r"<pubDate>[^<]*</pubDate>", f"<pubDate>{format_datetime(pd - timedelta(hours=vorlauf))}</pubDate>", it)) for pd, it in frei]
 for m in meldungen:
     print(m)
 if not frei:

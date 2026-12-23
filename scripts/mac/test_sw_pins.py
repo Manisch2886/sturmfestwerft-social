@@ -104,7 +104,7 @@ FAELLE = [
     lambda: rot("Ziel geändert", "nicht die geprüfte Fassung", vor=lambda f: f.ersetze(X, "umschaltzeit/</link>", "andere/</link>")),
     lambda: rot("Bild geändert", "Bild zu", vor=bild),
     lambda: rot("fremder Pin live", "Abweichung im Bestand", vor=fremd),
-    lambda: rot("Sollwert veraltet", "passt nicht zum berechneten", vor=lambda f: f.ersetze("scripts/mac/SOLL_FEED.tsv", "6302b84e", "00000000")),
+    lambda: rot("Sollwert veraltet", "passt nicht zum berechneten", vor=lambda f: f.ersetze("scripts/mac/SOLL_FEED.tsv", "9fedc85b", "00000000")),
     lambda: rot("altes Feed-Skript ohne .jpg", "Bild-URL außerhalb", vor=lambda f: f.ersetze("scripts/feed/feed_hochladen.sh", '|"$SITE"/pinterest/bilder/*.jpg)', ")")),
 ]
 if __name__ == "__main__":
