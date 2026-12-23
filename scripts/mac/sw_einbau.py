@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""SturmfestWerft: Instagram-Beiträge am Mac einreihen, mit Auswahlschutz und Rückweg (EIL-SW-01-MACBLOCK).
+"""SturmfestWerft: Instagram-Beiträge am Mac einreihen, mit Auswahlschutz und Rückweg (EIL-SW-01-MACBLOCK, EIL-SW-IG-SW05-UND-PINS).
 
-  sw_einbau.py pruefen  SW01|JANUAR   nur prüfen, ändert nichts
-  sw_einbau.py einbauen SW01|JANUAR   prüfen, Altbeiträge sperren, Jobdatei(en) einlegen, nachprüfen
-  sw_einbau.py rueckweg SW01|JANUAR   nur die eigenen Änderungen zurücknehmen
-  sw_einbau.py beleg    SW01|JANUAR   nach dem Termin: was der Sender verbucht hat
+  sw_einbau.py pruefen  SW01|SW05|JANUAR   nur prüfen, ändert nichts
+  sw_einbau.py einbauen SW01|SW05|JANUAR   prüfen, Altbeiträge sperren, Jobdatei(en) einlegen, nachprüfen
+  sw_einbau.py rueckweg SW01|SW05|JANUAR   nur die eigenen Änderungen zurücknehmen
+  sw_einbau.py beleg    SW01|SW05|JANUAR   nach dem Termin: was der Sender verbucht hat
 Optionen: --pull netz|lokal (Standard netz), --freigabe ID (Pflicht bei JANUAR), --erlaubt DATEI (weitere bekannte
 Jobdatei, mehrfach), --jetzt ISO und --ohne-netz (nur Tests; --ohne-netz ist beim Einbauen verboten).
 
@@ -28,6 +28,7 @@ QUELLE = Path(__file__).resolve().parents[2] / "vorrat"
 SW01 = "2026-12-23_1830_ig_sw01.json"
 PAKETE = {
     "SW01": {"sw01/" + SW01: "982aeaab569ec8bf14dc526f02fd1775b46e77e04e1a30824d684a66dd0cffea"},
+    "SW05": {"sw05/2026-12-26_1100_ig_sw05.json": "7ababf57b74dda4afc1d079478dbd6b3d908053ca4249e1e19baf8296b3d5b85"},
     "JANUAR": {"w22-50-51/2027-01-02_1100_ig_sw_0201.json": "89a03df8be48781c84c9d356a9bd6df72b7ec59eb15fd294506400e29b13f9a6",
                "w22-50-51/2027-01-09_1100_ig_sw_0901.json": "856f2d41075c523f25cb1efae102d1eac25b1a0c1fa66e58448d022a96def26e"},
 }
@@ -202,8 +203,8 @@ def lage(a):
             raise Stopp(f"{n} liegt schon mit anderem Inhalt in der Warteschlange")
         if n in verbucht:
             raise Stopp(f"{n} ist schon verbucht, ein zweiter Versand wäre eine Dublette")
-    if a.paket == "SW01" and any("sw01" in n.lower() for n in verbucht):
-        raise Stopp("ein SW-01-Beitrag ist schon verbucht, ein zweiter Versand wäre eine Dublette")
+    if a.paket in ("SW01", "SW05") and any(a.paket.lower() in n.lower() for n in verbucht):
+        raise Stopp(f"ein Beitrag {a.paket} ist schon verbucht, ein zweiter Versand wäre eine Dublette")
     print(f"  Warteschlange: {len(ist)} Dateien ({', '.join(sorted(ist)) or 'leer'})")
     print(f"  schon verbucht: {', '.join(sorted(verbucht)) or 'nichts'}")
     fehlt = sorted(set(alt) - verbucht)

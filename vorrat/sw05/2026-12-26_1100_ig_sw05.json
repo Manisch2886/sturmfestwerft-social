@@ -1,0 +1,28 @@
+{
+ "termin": "2026-12-26T11:00:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/sw05/sw05_1.jpg",
+  "ig45/sw05/sw05_2.jpg",
+  "ig45/sw05/sw05_3.jpg",
+  "ig45/sw05/sw05_4.jpg",
+  "ig45/sw05/sw05_5.jpg"
+ ],
+ "sha256": [
+  "89a7fdb04f7cddfa23a82b7b0dabe702b5fbc6f96670a27aa42f0e29573d3ca0",
+  "ffa48b27141128ff7a06efca11cf1444c48e4a93710d5926dbe70f02abcf1e6b",
+  "0a2fed54699460c35732ef06e145eb87578944ceded3c3456de6549f574ee1f6",
+  "01dabffec849a9a7bd17f75499cc7829c8f495f03b02a6735322db29dc0da4a7",
+  "85dc63cef7bfbf3fb483a994645c30c15f75017a73fdf92b6a75d691a9f98c1f"
+ ],
+ "text": "Zwei gleiche Konserven aus dem Regal nehmen und die Mindesthaltbarkeitsdaten vergleichen. Im Beispiel kommt Mai (05/2027) vor September (09/2027): Die Mai-Dose nach vorn stellen, neue Vorräte nach hinten. Probieren Sie es mit einer zweiten Sorte und speichern Sie die letzte Karte für den nächsten Einkauf.\n\nBeispielgrafik. Text mit KI-Unterstützung erstellt, Grafik selbst gesetzt.\n\n#Notvorrat #Vorratshaltung #Vorsorge #sturmfestwerft",
+ "ki": false,
+ "alt_text": [
+  "Zwei gleiche Konserven mit MHD 09/2027 und 05/2027 nebeneinander, die Frage: Welche kommt nach vorn?",
+  "Regal in Seitenansicht: Dose mit MHD 09/2027 steht vorn, Dose mit MHD 05/2027 hinten.",
+  "Regal in Seitenansicht: Die Dose mit MHD 05/2027 steht jetzt vorn, die mit 09/2027 hinten.",
+  "Drei Schritte: zwei gleiche Konserven nehmen, MHD vergleichen, die ältere nach vorn stellen.",
+  "Leere Felder für Sorte und Mindesthaltbarkeitsdaten vorn und hinten."
+ ],
+ "freigabe": 7895659130
+}
