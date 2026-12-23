@@ -32,7 +32,7 @@ class Fall:
 
     def live(self):
         p = self.t / "server/live/pinterest/pins.xml"
-        return re.findall(r"<guid[^>]*>sw-pin-([^<]+)-01<", p.read_text()) if p.is_file() else []
+        return re.findall(r"<guid[^>]*>sw-pin-([^<]+)-0\d<", p.read_text()) if p.is_file() else []
 
     def ersetze(self, datei, alt, neu):
         p = self.r / datei

@@ -23,6 +23,8 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"; rmdir "$HOME_SW/status/feed.lock" 2>/dev/
 log() { echo "$(TZ=Europe/Berlin date '+%F %T') $*" | tee -a "$LOG" >&2; }
 rot() { log "ROT $*"; echo "ROT $*" > "$HOME_SW/status/feed_status.txt"; exit 1; }
 sha() { { shasum -a 256 "$1" 2>/dev/null || sha256sum "$1"; } | cut -c1-64; }
+# Sperre eines hart beendeten Laufs (Mac aus, Strom weg) nach 30 Min. lösen, sonst steht der Dienst danach still und meldet nichts
+[ -n "$(find "$HOME_SW/status/feed.lock" -maxdepth 0 -mmin +30 2>/dev/null)" ] && rmdir "$HOME_SW/status/feed.lock" 2>/dev/null && log "alte Sperre gelöst"
 mkdir "$HOME_SW/status/feed.lock" 2>/dev/null || { echo "läuft schon"; trap - EXIT; rm -rf "$TMP"; exit 0; }
 
 # Schutz: nie im Ordner des Posting-Agenten arbeiten (checkout -f würde pausierte Beiträge zurückholen)
