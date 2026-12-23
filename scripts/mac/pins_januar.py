@@ -57,7 +57,7 @@ def soll(jetzt):
 def tabelle():
     """Je Zeitfenster einmal mit dem echten Filter rechnen. Voraussetzung: alle Pins sind (probeweise) freigegeben."""
     tage = sorted(datetime.fromisoformat(z[1]) for z in zeilen(REF))
-    grenzen = sorted({t - timedelta(days=1) for t in tage} | {datetime(t.year, t.month, t.day, tzinfo=BER) + timedelta(days=k) for t in tage for k in (0, 1)})
+    grenzen = sorted({t - timedelta(days=1) for t in tage} | {datetime(t.year, t.month, t.day, tzinfo=BER) + timedelta(days=k) for t in tage for k in range(9)})  # bis 7 Tage Verweildauer der JPG-Pins
     aus = ["von\tbis\tnaechster_pin\tsha256_feed"]
     with tempfile.TemporaryDirectory() as d:
         for a, b in zip(grenzen, grenzen[1:]):

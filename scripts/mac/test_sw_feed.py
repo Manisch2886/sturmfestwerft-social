@@ -185,7 +185,7 @@ def posting(f):
 
 def verspaetet():
     """Ohne die Datumsregel im Filter kämen die abgelaufenen Pins 21 und 22 mit: der feste Sollwert hält das auf."""
-    return rot("abgelaufene Pins im Feed", "passt nicht zum berechneten", vor=ersetze("scripts/feed/feed_filter.py", "tag < heute or ", ""))
+    return rot("abgelaufene Pins im Feed", "passt nicht zum berechneten", vor=ersetze("scripts/feed/feed_filter.py", "tag + timedelta(days=bleibt) < heute or ", ""))
 
 
 FAELLE = [

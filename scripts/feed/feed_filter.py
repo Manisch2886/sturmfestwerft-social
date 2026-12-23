@@ -19,6 +19,8 @@ if len(guids) != len(set(guids)) or len(guids) != len(items):
 from zoneinfo import ZoneInfo
 BER = ZoneInfo("Europe/Berlin")
 heute = jetzt.astimezone(BER).date()
+# (Zentrale 7977789966) JPG-Pins bleiben nach ihrem Tag noch VERWEIL Tage im Feed, PNG-Pins fallen wie bisher um Mitternacht heraus.
+VERWEIL = 7
 # (EIL-SW-FEED-ITEMHASH) Referenz pinterest/ITEMHASH.tsv: je Kennung sha256 des exakten <item>…</item> samt
 # <freigabe>-Zeile (ohne Schluss-Zeilenumbruch) und sha256 der Bilddatei. Abweichung/fehlende Zeile = Pin weglassen + melden.
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(quelle)))
@@ -53,7 +55,8 @@ for it in items:
         continue  # ohne Freigabe kein Item
     pd = parsedate_to_datetime(re.search(r"<pubDate>([^<]+)</pubDate>", it).group(1))
     tag = pd.astimezone(BER).date()
-    if tag < heute or pd > jetzt + timedelta(hours=vorlauf):
+    bleibt = VERWEIL if 'type="image/jpeg"' in it else 0
+    if tag + timedelta(days=bleibt) < heute or pd > jetzt + timedelta(hours=vorlauf):
         continue
     fehler = hash_ok(it)
     if fehler:

@@ -48,7 +48,7 @@ def kette():
     e.append(("10.01. 12:29: noch nichts", f.lauf("live", "2027-01-10T12:29:00") == 0 and "kein Pin fällig" in f.aus, f.aus))
     for d in range(10, 20):
         c = f.lauf("live", f"2027-01-{d}T13:00:00")
-        soll = [f"2027-01-{x}" for x in (d, d + 1) if x > 10]
+        soll = [f"2027-01-{x}" for x in range(max(11, d - 7), d + 2)]  # JPG-Pins bleiben 7 Tage über ihren Tag hinaus
         b = f.r / f"pinterest/bilder/SW_pin_2027-01-{d+1}.jpg"
         l = f.t / f"server/live/pinterest/bilder/{b.name}"
         gut = c == 0 and f.live() == soll and l.is_file() and l.read_bytes() == b.read_bytes() and "<freigabe>" not in (f.t / "server/live/pinterest/pins.xml").read_text()
