@@ -33,10 +33,10 @@ PAKETE = {
     "JANUAR": {"w22-50-51/2027-01-02_1100_ig_sw_0201.json": "89a03df8be48781c84c9d356a9bd6df72b7ec59eb15fd294506400e29b13f9a6",
                "w22-50-51/2027-01-09_1100_ig_sw_0901.json": "856f2d41075c523f25cb1efae102d1eac25b1a0c1fa66e58448d022a96def26e"},
     "IG2512": {"regel/2026-12-25_1830_ig_sw_k2512.json": "f9bba6a239852ee5ffd6c3d67b22f88e00137238fa17dd9c4a568b409ff8d437"},
-    "IG2812": {"regel/2026-12-28_1830_ig_sw_k2812.json": "0b3a729583b19464484cac35bd1afd2d6d827cb085fbe98cf7d5427612b59cec"},
-    "IG0101": {"regel/2027-01-01_1830_ig_sw_k0101.json": "61b8b6c1e950783f2f1151f345f7d824d95ae9de96120c29d76c577fbedbe7f7"},
+    "IG2812": {"regel/2026-12-28_1830_ig_sw_k2812.json": "78c22237c58c45ac3942995ea1ff4050ad276fbaaaaabd732bcbb11fb3ccffd0"},
+    "IG0101": {"regel/2027-01-01_1830_ig_sw_k0101.json": "c5e4cb16095e9ced5707767e312a13ce5aeb13109bd4a904c3d721602e71d114"},
     "IG0801": {"regel/2027-01-08_1830_ig_sw_k0801.json": "83173888d548b42874b9d66f4e110e3b6f57299fb8265eb5af914f8ebeed4dad"},
-    "IG1101": {"regel/2027-01-11_1830_ig_sw_k1101.json": "b77f35ca13cafda55deabb0f87762a793d9498605f99dc188d6cca68388c0593"},
+    "IG1101": {"regel/2027-01-11_1830_ig_sw_k1101.json": "e793a66f99e07fc6747f772d6b2873bdab1d2e0d226e7584b76cdd6b3c2e2700"},
 }
 ANTRAG = 7958508732  # Kommentar, mit dem die Stufe 2 beantragt wurde: eine Freigabe kommt danach und hat eine höhere Nummer
 ROT_ZEIT = datetime(2026, 12, 23, 18, 30, tzinfo=BER)  # zu dieser Zeit ist ohne Sperre sicher ein Altbeitrag fällig

@@ -42,6 +42,17 @@ def setze(m, stand):
     sh("git", "-C", str(m.remote), "update-ref", "refs/heads/main", stand)
 
 
+def commit(repo, vorher, name):
+    """Legt im Repo einen Commit auf „vorher“ an, der genau eine Datei hinzufügt. Kein Zweig ändert sich."""
+    env = {**os.environ, "GIT_INDEX_FILE": tempfile.mktemp(), **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@example.org"))}}
+
+    def g(*a, ein=None):
+        return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, input=ein, env=env, check=True).stdout.strip()
+    g("read-tree", vorher)
+    g("update-index", "--add", "--cacheinfo", f"100644,{g('hash-object', '-w', '--stdin', ein='fremd')},{name}")
+    return g("commit-tree", g("write-tree"), "-p", vorher, "-m", "fremd")
+
+
 def main():
     B = t.server(W)
     leer = Path(tempfile.mkdtemp())
@@ -64,6 +75,22 @@ def main():
     m = Mac(L)
     ok("Gegenprobe rot: ein Bild-Commit mit falscher Anzahl", bilder(m, "online", L, "b.KETTE[2] = (b.KETTE[2][0], 24)") == 1 and "anderes als 24" in m.aus and fern(m) == ALT_MAIN, m)
     ok("Gegenprobe rot: Zwischenschritt ausgelassen", bilder(m, "online", L, "del b.KETTE[1]") == 1 and "anderen Vorgänger" in m.aus and fern(m) == ALT_MAIN, m)
+
+    # main rückt zwischen Prüfung und Push weiter: GitHub muss ablehnen, nichts wird überschrieben
+    m = Mac(L)
+    fremd = commit(m.remote, ALT_MAIN, "fremd.txt")
+    zwischen = f"""import subprocess
+echt = b.main_fern
+def weiter():
+    b.main_fern, r = echt, echt()
+    subprocess.run(["git", "-C", {str(m.remote)!r}, "update-ref", "refs/heads/main", {fremd!r}], check=True)
+    return r
+b.main_fern = weiter"""
+    ok("Gegenprobe rot: main rückt während des Laufs weiter", bilder(m, "online", L, zwischen) == 1 and "STOPP: git push" in m.aus and fern(m) == fremd, m)
+    for name in ("warteschlange/fremd.json", "ig45/regel/fremd.txt", "scripts/fremd.jpg"):
+        m = Mac(L)
+        c = commit(m.r, ALT_MAIN, name)
+        ok(f"Gegenprobe rot: Bild-Commit mit {name}", bilder(m, "online", L, f"b.KETTE = [b.KETTE[0], ({c!r}, 1)]") == 1 and "anderes als 1 neue" in m.aus and fern(m) == ALT_MAIN, m)
 
     # Jede Jobdatei einzeln auf einem frischen Mac
     for p, tag in PAKETE.items():
@@ -93,7 +120,7 @@ def main():
     m.aus = "\n".join(aus)
     ok("echter Sender: jeder Beitrag einmal zum Termin, sonst nichts", all((a.count("VEROEFFENTLICHT") == 1 and n + " 200" in a) if n else "VEROEFFENTLICHT" not in a for a, (_, n) in zip(aus, zeiten)), m)
     ok("Beleg grün für alle fünf", all(m.lauf("beleg", p) == 0 for p in PAKETE), m)
-    rot("nach dem Versand noch einmal einbauen", m, "einbauen", "IG1101", text="schon verbucht", jetzt="2027-01-11T10:00:00+01:00")
+    rot("nach dem Versand noch einmal einbauen", m, "einbauen", "IG1101", text="ein zweiter Versand wäre eine Dublette", jetzt="2027-01-11T10:00:00+01:00")
 
     # STOPP-Fälle
     P, E = "IG2812", ("einbauen", "IG2812")
