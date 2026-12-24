@@ -32,11 +32,11 @@ PAKETE = {
     "SW05": {"sw05/2026-12-26_1100_ig_sw05.json": "7ababf57b74dda4afc1d079478dbd6b3d908053ca4249e1e19baf8296b3d5b85"},
     "JANUAR": {"w22-50-51/2027-01-02_1100_ig_sw_0201.json": "89a03df8be48781c84c9d356a9bd6df72b7ec59eb15fd294506400e29b13f9a6",
                "w22-50-51/2027-01-09_1100_ig_sw_0901.json": "856f2d41075c523f25cb1efae102d1eac25b1a0c1fa66e58448d022a96def26e"},
-    "IG2512": {"regel/2026-12-25_1830_ig_sw_k2512.json": "f9bba6a239852ee5ffd6c3d67b22f88e00137238fa17dd9c4a568b409ff8d437"},
-    "IG2812": {"regel/2026-12-28_1830_ig_sw_k2812.json": "78c22237c58c45ac3942995ea1ff4050ad276fbaaaaabd732bcbb11fb3ccffd0"},
-    "IG0101": {"regel/2027-01-01_1830_ig_sw_k0101.json": "c5e4cb16095e9ced5707767e312a13ce5aeb13109bd4a904c3d721602e71d114"},
-    "IG0801": {"regel/2027-01-08_1830_ig_sw_k0801.json": "83173888d548b42874b9d66f4e110e3b6f57299fb8265eb5af914f8ebeed4dad"},
-    "IG1101": {"regel/2027-01-11_1830_ig_sw_k1101.json": "e793a66f99e07fc6747f772d6b2873bdab1d2e0d226e7584b76cdd6b3c2e2700"},
+    "IG2512": {"regel/2026-12-25_1830_ig_sw_k2512.json": "798305aacaffb43367d7490d9f46c0e46338eec43183482659e57b87bad38876"},
+    "IG2812": {"regel/2026-12-28_1830_ig_sw_k2812.json": "c7babeaae7dd26710f9cc045d99621615f3a3623f73a914a57864ca0d3fc0bed"},
+    "IG0101": {"regel/2027-01-01_1830_ig_sw_k0101.json": "4e929062bd1b56a0af4b3d2733b9372589c5a749ebb3b0bdded8de8fd0f65793"},
+    "IG0801": {"regel/2027-01-08_1830_ig_sw_k0801.json": "fd7b643adb32dc8a1c8ca96d4a7fa1a0d6dc8222fab89089d7954a6c75989b6b"},
+    "IG1101": {"regel/2027-01-11_1830_ig_sw_k1101.json": "edaf533b66f1db2b725ea63a861a659251b80ac82e6a4f496584e8739d654c3b"},
 }
 ANTRAG = 7958508732  # Kommentar, mit dem die Stufe 2 beantragt wurde: eine Freigabe kommt danach und hat eine höhere Nummer
 ROT_ZEIT = datetime(2026, 12, 23, 18, 30, tzinfo=BER)  # zu dieser Zeit ist ohne Sperre sicher ein Altbeitrag fällig

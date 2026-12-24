@@ -16,6 +16,8 @@ ALT_MAIN, MITTE, NEU = (c for c, _ in b.KETTE)
 HEUTE = "2026-12-24T18:00:00+01:00"
 PAKETE = {"IG2512": "2026-12-25", "IG2812": "2026-12-28", "IG0101": "2027-01-01", "IG0801": "2027-01-08", "IG1101": "2027-01-11"}
 
+KI_SATZ = "?\n\nTexte entstehen mit KI-Hilfe."
+
 
 def datei(p):
     return f"{PAKETE[p]}_1830_ig_sw_k{p[2:]}.json"
@@ -92,6 +94,10 @@ b.main_fern = weiter"""
         c = commit(m.r, ALT_MAIN, name)
         ok(f"Gegenprobe rot: Bild-Commit mit {name}", bilder(m, "online", L, f"b.KETTE = [b.KETTE[0], ({c!r}, 1)]") == 1 and "anderes als 1 neue" in m.aus and fern(m) == ALT_MAIN, m)
 
+    # KI-Satz (O129, Übergang): genau einmal, ganz am Ende
+    texte = [json.loads((W / "vorrat/regel" / datei(p)).read_text())["text"] for p in PAKETE]
+    ok("alle fünf Texte enden mit dem KI-Satz", all(x.endswith(KI_SATZ) and x.count("KI-Hilfe") == 1 for x in texte))
+
     # Jede Jobdatei einzeln auf einem frischen Mac
     for p, tag in PAKETE.items():
         m = Mac(B)
@@ -143,6 +149,10 @@ b.main_fern = weiter"""
     (q / datei("IG2512")).unlink()
     (q / datei(P)).write_text("{}")
     rot("eigene Datei liegt mit anderem Inhalt da", m, *E, text="anderem Inhalt", jetzt=HEUTE)
+    alt = json.loads((W / "vorrat/regel" / datei(P)).read_text())
+    alt["text"] = alt["text"].removesuffix(KI_SATZ[1:])
+    (q / datei(P)).write_text(json.dumps(alt, ensure_ascii=False, indent=2) + "\n")
+    rot("die frühere Fassung ohne KI-Satz liegt schon in der Schlange", m, *E, text="anderem Inhalt", jetzt=HEUTE)
     print("ERGEBNIS:", "ALLES GRÜN" if not t.fehler else f"{t.fehler} ROT")
     return bool(t.fehler)
 

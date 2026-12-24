@@ -15,7 +15,7 @@
   "c3aaace0f8342a2c6c8bed6804af04f51e6f722869c5837a679e4ff0d957f79a",
   "d75b311a762d5332501e4a56d6859caa896fbbc60955cfec14eb7dab43968c41"
  ],
- "text": "Werbung · Umschaltzeit: „keine Angabe“. Heißt das null?\n\nNein. „Keine Angabe“ heißt: Der Hersteller nennt den Wert nicht oder widerspricht sich. Null Millisekunden sind dagegen eine Angabe: Der Hersteller gibt keine Unterbrechung an.\n\nUnsere Tabelle mit 27 Geräten, alle Werte vom Hersteller:\n· 12 bei höchstens 10 Millisekunden\n· 9 darüber oder mit höherer Obergrenze\n· 6 ohne Angabe\n\nDie ganze Liste, auch als PDF, steht auf sturmfestwerft.de unter „Umschaltzeit bei Stromausfall“ (Seite mit Partnerlinks).\n\nWelches Gerät soll bei Ihnen ohne Neustart weiterlaufen?",
+ "text": "Werbung · Umschaltzeit: „keine Angabe“. Heißt das null?\n\nNein. „Keine Angabe“ heißt: Der Hersteller nennt den Wert nicht oder widerspricht sich. Null Millisekunden sind dagegen eine Angabe: Der Hersteller gibt keine Unterbrechung an.\n\nUnsere Tabelle mit 27 Geräten, alle Werte vom Hersteller:\n· 12 bei höchstens 10 Millisekunden\n· 9 darüber oder mit höherer Obergrenze\n· 6 ohne Angabe\n\nDie ganze Liste, auch als PDF, steht auf sturmfestwerft.de unter „Umschaltzeit bei Stromausfall“ (Seite mit Partnerlinks).\n\nWelches Gerät soll bei Ihnen ohne Neustart weiterlaufen?\n\nTexte entstehen mit KI-Hilfe.",
  "ki": false,
  "alt_text": [
   "Ein Datenblatt, bei Umschaltzeit steht: keine Angabe. Heißt das null?",
