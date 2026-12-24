@@ -1,0 +1,18 @@
+{
+ "termin": "2026-12-23T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/sw01/SW01_licht_1.jpg",
+  "ig45/sw01/SW01_licht_2.jpg",
+  "ig45/sw01/SW01_licht_3.jpg",
+  "ig45/sw01/SW01_licht_4.jpg"
+ ],
+ "sha256": [
+  "2a5a98f6381d8f9dbd12cd09debaa8b9d66217ea57eef753eb54c4affd9b9a8c",
+  "4c2f928c84a19618dd40dfca1e835c69d578566a9b768cbaeabb436a9f82bf6f",
+  "edff37de3ecb045ecc0d96d0c51b6838815866d65255a93264fc1af31298187b",
+  "d34e6ddfae005a881d8db908fb30c407e114a3f350854fa1b664516147d5153c"
+ ],
+ "text": "Wie lange haben Sie Licht? Im Beispiel kommen 100 Wattstunden an einer Lampe mit konstant 10 Watt an. Das ergibt rechnerisch zehn Stunden. Bei einer echten Powerstation zählen auch Eigenverbrauch und Verluste. Speichern Sie die Rechnung für Ihre Geräte.\nBeispielrechnung, keine Laufzeitgarantie. Text mit KI-Unterstützung erstellt, Grafik selbst gesetzt.\n#Notstrom #Powerstation #Stromausfall",
+ "ki": false
+}

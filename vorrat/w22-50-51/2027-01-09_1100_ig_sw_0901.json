@@ -1,0 +1,27 @@
+{
+ "termin": "2027-01-09T11:00:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/w22-51/W22-51-SW-0901-1.jpg",
+  "ig45/w22-51/W22-51-SW-0901-2.jpg",
+  "ig45/w22-51/W22-51-SW-0901-3.jpg",
+  "ig45/w22-51/W22-51-SW-0901-4.jpg",
+  "ig45/w22-51/W22-51-SW-0901-5.jpg"
+ ],
+ "sha256": [
+  "d9eececc0a38daf73ecbc347f5b7911069e88f5f6760c5d02a6f5b457faae20d",
+  "e756b8db36326c8b0ffa925c02ad5c1385b44b076bc97eaf90731547de1ce529",
+  "414a51f8319c039714676603e3266069ee27275854075dc88bd61d68bb217268",
+  "0abc3a9cdc8da3cdc9577ef3661828aaaa5ec90cc388ea13c75206fda396a53b",
+  "f4b952d62bb551604748f2c5fad6f8dafdf51d84ae1081780f66ba4bbb54bce1"
+ ],
+ "text": "Werbung · Prüfen Sie heute eine Mahlzeit aus Ihrem Vorrat. Wer am Tisch kann davon essen? Prüfen Sie Zutaten und Unverträglichkeiten. Planen Sie für kleine Kinder passende Lebensmittel ein. Auch das Futter für Ihre Haustiere gehört auf die Liste. Notieren Sie eine konkrete Lücke für den nächsten Einkauf. Text mit KI-Unterstützung.",
+ "ki": false,
+ "alt_text": [
+  "Sechs Personensymbole und die Frage: Können alle mitessen?",
+  "Eine Konservendose. Wählen Sie eine Mahlzeit aus Ihrem Vorrat.",
+  "Eine Lupe mit Fragezeichen. Lesen Sie die Zutatenliste.",
+  "Eine gefüllte Schale. Was brauchen kleine Kinder, ist Tierfutter da?",
+  "Eine Liste mit drei Einträgen. Schreiben Sie eine Lücke auf die Einkaufsliste."
+ ]
+}
