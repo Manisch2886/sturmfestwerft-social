@@ -1,0 +1,27 @@
+{
+ "termin": "2026-12-28T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/regel/SW-IGK-2812-1.jpg",
+  "ig45/regel/SW-IGK-2812-2.jpg",
+  "ig45/regel/SW-IGK-2812-3.jpg",
+  "ig45/regel/SW-IGK-2812-4.jpg",
+  "ig45/regel/SW-IGK-2812-5.jpg"
+ ],
+ "sha256": [
+  "133ab83886e4628ee4f57989be4eb8b0d145dde574a70ce6b25349de8f6602c0",
+  "d888c7f63347f85e83c175912d1dcf6e1982fa7087824805555a23f889acba05",
+  "36d45aef18e07c98ef75de6e08fc36fd25dd46a471dd5baa39f68791475c13f9",
+  "bd516b0a714d82fbe586803cd8fe025ae8afdf31542312baf5ebf6d48a554f49",
+  "607eff37ea41651eae1cbd1b3da2a9dfbd171620bc0618a35c118ae29b16a932"
+ ],
+ "text": "Werbung · Heizung aus. In welches Zimmer gehen alle?\n\nKlären Sie das, solange Sie in Ruhe umräumen können:\n\n1. Haben alle Platz?\n2. Lässt sich das Fenster ganz öffnen?\n3. Sind Decken und warme Kleidung für alle erreichbar?\n4. Schließen die Türen zum übrigen Wohnbereich?\n\nLüften Sie auch dann regelmäßig einige Minuten. Ein Holzkohlegrill gehört nie in die Wohnung, auch nicht bei offenem Fenster: Es droht eine tödliche Kohlenmonoxidvergiftung.\n\nDie Prüfliste mit Quellen steht auf sturmfestwerft.de unter „Welches Zimmer eignet sich, wenn die Heizung ausfällt?“.\n\nWelches Zimmer wäre es bei Ihnen?",
+ "ki": false,
+ "alt_text": [
+  "Grundriss einer Wohnung mit zwei Zimmern und einem Fragezeichen. Heizung aus. In welches Zimmer gehen alle?",
+  "Drei Personen und zwei Stühle. Haben alle Platz?",
+  "Ein Fenster, davor gestapelte Kartons. Geht das Fenster ganz auf?",
+  "Ein Stapel Decken neben einer geschlossenen Tür. Ist Warmes für alle erreichbar?",
+  "Ein durchgestrichener Grill. Holzkohle gehört nie in die Wohnung, auch nicht bei offenem Fenster."
+ ]
+}

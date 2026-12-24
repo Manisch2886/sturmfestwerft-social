@@ -19,7 +19,7 @@ def bilder(m, modus, basis, commit=BILDER, warten=1):
     c = f"""import sys, importlib.util
 sys.dont_write_bytecode = True
 s = importlib.util.spec_from_file_location("b", {str(W / 'scripts/mac/sw_bilder.py')!r}); b = importlib.util.module_from_spec(s); s.loader.exec_module(b)
-b.BASIS, b.BILDER, b.WARTEN, b.TAKT = {basis!r}, {commit!r}, {warten}, 0.2
+b.BASIS, b.KETTE, b.WARTEN, b.TAKT = {basis!r}, [b.KETTE[0], ({commit!r}, 14)], {warten}, 0.2
 sys.argv = ["sw_bilder.py", {modus!r}]
 sys.exit(b.main())"""
     r = subprocess.run([sys.executable, "-I", "-c", c], capture_output=True, text=True, env={**os.environ, "HOME": str(m.h)})

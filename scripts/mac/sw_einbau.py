@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""SturmfestWerft: Instagram-Beiträge am Mac einreihen, mit Auswahlschutz und Rückweg (EIL-SW-01-MACBLOCK, EIL-SW-IG-SW05-UND-PINS).
+"""SturmfestWerft: Instagram-Beiträge am Mac einreihen, mit Auswahlschutz und Rückweg (EIL-SW-01-MACBLOCK, EIL-SW-IG-SW05-UND-PINS, EIL-SW-SOCIAL-REGELBETRIEB).
 
-  sw_einbau.py pruefen  SW01|SW05|JANUAR   nur prüfen, ändert nichts
-  sw_einbau.py einbauen SW01|SW05|JANUAR   prüfen, Altbeiträge sperren, Jobdatei(en) einlegen, nachprüfen
-  sw_einbau.py rueckweg SW01|SW05|JANUAR   nur die eigenen Änderungen zurücknehmen
-  sw_einbau.py beleg    SW01|SW05|JANUAR   nach dem Termin: was der Sender verbucht hat
+  sw_einbau.py pruefen  PAKET   nur prüfen, ändert nichts
+  sw_einbau.py einbauen PAKET   prüfen, Altbeiträge sperren, Jobdatei(en) einlegen, nachprüfen
+  sw_einbau.py rueckweg PAKET   nur die eigenen Änderungen zurücknehmen
+  sw_einbau.py beleg    PAKET   nach dem Termin: was der Sender verbucht hat
+PAKET: SW01, SW05, JANUAR, IG2512, IG2812, IG0101, IG0801, IG1101. Jedes für sich, Reihenfolge egal.
 Optionen: --pull netz|lokal (Standard netz), --freigabe ID (Pflicht bei JANUAR), --erlaubt DATEI (weitere bekannte
 Jobdatei, mehrfach), --jetzt ISO und --ohne-netz (nur Tests; --ohne-netz ist beim Einbauen verboten).
 
@@ -31,6 +32,11 @@ PAKETE = {
     "SW05": {"sw05/2026-12-26_1100_ig_sw05.json": "7ababf57b74dda4afc1d079478dbd6b3d908053ca4249e1e19baf8296b3d5b85"},
     "JANUAR": {"w22-50-51/2027-01-02_1100_ig_sw_0201.json": "89a03df8be48781c84c9d356a9bd6df72b7ec59eb15fd294506400e29b13f9a6",
                "w22-50-51/2027-01-09_1100_ig_sw_0901.json": "856f2d41075c523f25cb1efae102d1eac25b1a0c1fa66e58448d022a96def26e"},
+    "IG2512": {"regel/2026-12-25_1830_ig_sw_k2512.json": "f9bba6a239852ee5ffd6c3d67b22f88e00137238fa17dd9c4a568b409ff8d437"},
+    "IG2812": {"regel/2026-12-28_1830_ig_sw_k2812.json": "0b3a729583b19464484cac35bd1afd2d6d827cb085fbe98cf7d5427612b59cec"},
+    "IG0101": {"regel/2027-01-01_1830_ig_sw_k0101.json": "61b8b6c1e950783f2f1151f345f7d824d95ae9de96120c29d76c577fbedbe7f7"},
+    "IG0801": {"regel/2027-01-08_1830_ig_sw_k0801.json": "83173888d548b42874b9d66f4e110e3b6f57299fb8265eb5af914f8ebeed4dad"},
+    "IG1101": {"regel/2027-01-11_1830_ig_sw_k1101.json": "b77f35ca13cafda55deabb0f87762a793d9498605f99dc188d6cca68388c0593"},
 }
 ANTRAG = 7958508732  # Kommentar, mit dem die Stufe 2 beantragt wurde: eine Freigabe kommt danach und hat eine höhere Nummer
 ROT_ZEIT = datetime(2026, 12, 23, 18, 30, tzinfo=BER)  # zu dieser Zeit ist ohne Sperre sicher ein Altbeitrag fällig
@@ -194,11 +200,17 @@ def lage(a):
         raise Stopp(f"erwartet sind 14 Altbeiträge ig_02 bis ig_15 auf main, gefunden {len(alt)}")
     ist = {p.name: p.read_bytes() for p in QUEUE.glob("*.json")}
     verbucht = namen(STATUS / "erledigt") | namen(STATUS / "pruefen")
-    erlaubt = set(a.erlaubt) | ({SW01} if a.paket == "JANUAR" else set())
+    bekannt = {Path(q).name: h for p in PAKETE.values() for q, h in p.items()}  # andere Pakete, bytegleich und noch nicht fällig
+    erlaubt = set(a.erlaubt) | ({SW01} if a.paket == "JANUAR" else set()) | {
+        n for n, b in ist.items() if n not in neu and bekannt.get(n) == sha(b) and datetime.fromisoformat(json.loads(b)["termin"]) > jetzt}
     fremd = sorted(set(ist) - set(alt) - set(neu) - erlaubt - verbucht)  # Verbuchtes sendet der Sender nie wieder
     if fremd:
         raise Stopp(f"unbekannte Datei in der Warteschlange: {', '.join(fremd)}")
     for n, b in neu.items():
+        t = datetime.fromisoformat(json.loads(b)["termin"])
+        nah = sorted(x for x in set(ist) - set(alt) - {n} - verbucht if abs(datetime.fromisoformat(json.loads(ist[x])["termin"]) - t) < timedelta(hours=3))
+        if nah:
+            raise Stopp(f"im selben Zeitfenster liegt schon ein Beitrag: {', '.join(nah)}")
         if n in ist and ist[n] != b:
             raise Stopp(f"{n} liegt schon mit anderem Inhalt in der Warteschlange")
         if n in verbucht:
@@ -260,6 +272,7 @@ def zuruecknehmen(paket):
         return None
     log = json.loads(p.read_text())
     behalten, in_schlange = [], namen(QUEUE)
+    andere = [x.name for x in STATUS.glob("sw_einbau_*.log.json") if x != p]
     for n, h in log["jobs"].items():
         f = QUEUE / n
         if f.is_file():
@@ -271,6 +284,8 @@ def zuruecknehmen(paket):
         f = STATUS / "pruefen" / n
         if n in in_schlange:
             print(f"  Sperre bleibt, die Datei liegt in der Warteschlange: {n}")
+        elif f.is_file() and andere:
+            print(f"  Sperre bleibt, ein anderes Paket braucht sie: {n}")
         elif f.is_file():
             f.unlink()
     pull_zurueck(log)

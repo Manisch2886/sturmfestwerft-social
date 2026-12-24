@@ -1,0 +1,27 @@
+{
+ "termin": "2026-12-25T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/regel/SW-IGK-2512-1.jpg",
+  "ig45/regel/SW-IGK-2512-2.jpg",
+  "ig45/regel/SW-IGK-2512-3.jpg",
+  "ig45/regel/SW-IGK-2512-4.jpg",
+  "ig45/regel/SW-IGK-2512-5.jpg"
+ ],
+ "sha256": [
+  "46fae9b41a4b883db4a4bb142c478123fcf28d0ab036134334df7adc7b4707a4",
+  "1277857833e26b2c18e56d0bb9327be56929fe726f36042385f1bd890cbbfcf8",
+  "31b3a13e12bdfc2e0d76d5f201c1da3ec6a4fcbbc605dbdbd9248f0c08a92271",
+  "ba8184911d9ae48cdbc7db79b4c7420b6923a2ae4df5cf86ad115766f890f8cb",
+  "dde5d42cb30c5ebd641d2ba5f756e9afc6ebd7553c92658a0e9037898247fca0"
+ ],
+ "text": "Werbung · 90 kWh im Jahr steht auf dem Energielabel. Wie viel braucht der Kühlschrank am Tag?\n\nTeilen Sie den Wert durch 365: Das sind rund 250 Wattstunden am Tag. Wir schlagen 16 Prozent auf, weil Kühlschränke zu Hause meist mehr brauchen als bei der Messung für das Label. Dann sind es rund 285 Wattstunden.\n\nMit dieser Zahl können Sie abschätzen, wie lange eine Powerstation Ihren Kühlschrank ungefähr versorgt. Die Tabelle dazu steht auf sturmfestwerft.de unter „Kühlschrank bei Stromausfall“.\n\nWelche Zahl steht auf Ihrem Label?",
+ "ki": false,
+ "alt_text": [
+  "Ein Kühlschrank mit einem Label: 90 kWh im Jahr. Wie viel ist das am Tag?",
+  "Rechnung: 90 kWh geteilt durch 365 Tage ergibt rund 250 Wattstunden am Tag.",
+  "Zwei Balken: rund 250 Wattstunden laut Label, rund 285 Wattstunden mit 16 Prozent Zuschlag.",
+  "Drei Balken: 90 kWh im Jahr sind rund 250 Wh am Tag, 150 kWh rund 410 Wh, 250 kWh rund 685 Wh.",
+  "Leere Rechnung zum Ausfüllen: Kilowattstunden im Jahr geteilt durch 365."
+ ]
+}

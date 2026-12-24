@@ -1,0 +1,27 @@
+{
+ "termin": "2027-01-08T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/regel/SW-IGK-0801-1.jpg",
+  "ig45/regel/SW-IGK-0801-2.jpg",
+  "ig45/regel/SW-IGK-0801-3.jpg",
+  "ig45/regel/SW-IGK-0801-4.jpg",
+  "ig45/regel/SW-IGK-0801-5.jpg"
+ ],
+ "sha256": [
+  "e2df62c028d683e9e7e58a62e649731ca91e5e58e2d3dede04cfd6eeed90df51",
+  "2335a0809aaf5034469e0c5aba12ed403a55e3198fb65b7284a01bd287cb6273",
+  "3a0e0d756f738950d76ea4d8daf81835603413cc588e799a3175306552564d8f",
+  "c3aaace0f8342a2c6c8bed6804af04f51e6f722869c5837a679e4ff0d957f79a",
+  "d75b311a762d5332501e4a56d6859caa896fbbc60955cfec14eb7dab43968c41"
+ ],
+ "text": "Werbung · Umschaltzeit: „keine Angabe“. Heißt das null?\n\nNein. „Keine Angabe“ heißt: Der Hersteller nennt den Wert nicht oder widerspricht sich. Null Millisekunden sind dagegen eine Angabe: Der Hersteller gibt keine Unterbrechung an.\n\nUnsere Tabelle mit 27 Geräten, alle Werte vom Hersteller:\n· 12 bei höchstens 10 Millisekunden\n· 9 darüber oder mit höherer Obergrenze\n· 6 ohne Angabe\n\nDie ganze Liste, auch als PDF, steht auf sturmfestwerft.de unter „Umschaltzeit bei Stromausfall“ (Seite mit Partnerlinks).\n\nWelches Gerät soll bei Ihnen ohne Neustart weiterlaufen?",
+ "ki": false,
+ "alt_text": [
+  "Ein Datenblatt, bei Umschaltzeit steht: keine Angabe. Heißt das null?",
+  "Eine Lücke zwischen Netzstrom und Notstrom mit einem Fragezeichen. Der Wert fehlt.",
+  "Eine durchgehende Linie von Netzstrom zu Notstrom, darüber 0 ms. Null ist eine Angabe.",
+  "Drei Balken: 12 Geräte höchstens 10 ms, 9 Geräte darüber oder mit höherer Obergrenze, 6 Geräte keine Angabe.",
+  "Ein gezogener Netzstecker neben einer Steckdose. Am Ende zählt der Versuch."
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "termin": "2027-01-11T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/regel/SW-IGK-1101-1.jpg",
+  "ig45/regel/SW-IGK-1101-2.jpg",
+  "ig45/regel/SW-IGK-1101-3.jpg",
+  "ig45/regel/SW-IGK-1101-4.jpg",
+  "ig45/regel/SW-IGK-1101-5.jpg"
+ ],
+ "sha256": [
+  "8f769e07c7ecff78434624754865e990ebc113ce450114355ad8a6b0b02a9d4f",
+  "7d2ca00851989803987b1ef956408ef4bc77d1efb5e86226bf2312ecf7989d2d",
+  "dc38404053d426f99fbd63719d21c0517766993e94de6f4c16f68e7b1870fc09",
+  "7f92612e765da23bb9f7d15412184ab582e8f777173a608c7d51e1f037745a58",
+  "4a53c822fda2f6b3f00a9465e70df1a558700fffe2d0b695e0ddd45f6fa7a48f"
+ ],
+ "text": "Werbung · Der Strom ist weg, die Arbeit nicht. Wie viel Watt braucht der Schreibtisch?\n\nUnser Beispiel:\n· Router 15 Watt (üblich sind 10 bis 20)\n· Laptop 25 Watt im Schnitt\n· Monitor 30 Watt (angenommen, der Wert steht auf dem Gerät)\n\nZusammen sind das 70 Watt. Internet haben Sie nur, wenn auch das Netz Ihres Anbieters noch läuft.\n\nWie lange eine Powerstation dafür reicht, steht auf sturmfestwerft.de unter „Router und Arbeitsplatz bei Stromausfall“.\n\nWas steht bei Ihnen auf dem Tisch?",
+ "ki": false,
+ "alt_text": [
+  "Ein Schreibtisch mit Router, Laptop und Monitor. Wie viel Watt braucht der Tisch?",
+  "Ein Router mit Funkwellen, daneben 15 W.",
+  "Ein Laptop, daneben 25 W.",
+  "Ein Monitor, daneben 30 W.",
+  "Rechnung: 15 plus 25 plus 30 ergibt 70 Watt."
+ ]
+}

@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""SturmfestWerft: 14 freigegebene Karussellbilder online stellen, ohne Merge (EIL-SW-IG-SW05-UND-PINS).
+"""SturmfestWerft: Karussellbilder online stellen, ohne Merge (EIL-SW-IG-SW05-UND-PINS, EIL-SW-SOCIAL-REGELBETRIEB).
 
   sw_bilder.py pruefen   nur nachsehen, ändert nichts
-  sw_bilder.py online    main um genau einen Bild-Commit vorrücken, dann warten, bis alle 14 Bilder bytegleich online sind
+  sw_bilder.py online    main auf den letzten Bild-Commit vorrücken, dann warten, bis alle Bilder bytegleich online sind
 
-Der Commit hat das bisherige main als einzigen Vorgänger und fügt nur 14 JPEG hinzu. Jobdateien und Sender bleiben gleich.
+Jeder Bild-Commit hat den Stand davor als einzigen Vorgänger und fügt nur JPEG hinzu (14, dann 25). Jobdateien und Sender bleiben gleich.
 Exit: 0 grün, 1 STOPP (main unverändert), 3 main ist vorgerückt, aber die Bilder sind noch nicht alle online."""
 import hashlib, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 REPO = Path.home() / "sturmfestwerft_social" / "repo"
 BASIS = "https://manisch2886.github.io/sturmfestwerft-social/"
-VORHER = "3bfb0e063366c3dad06c778bc4291d14e060c6dd"  # main vor dem Bild-Commit
-BILDER = "edea9f3fdaeeffe3704e3fd2ed672a326afb21b2"  # Zweig claude/project-thread-jerhcm
+KETTE = [("3bfb0e063366c3dad06c778bc4291d14e060c6dd", 0),   # main vor den Bildern
+         ("edea9f3fdaeeffe3704e3fd2ed672a326afb21b2", 14),  # SW05, 02.01. und 09.01.
+         ("ae0c4b592270959244d2c1f86eee702d97bad2be", 25)]  # Regelbetrieb 25.12. bis 11.01.
 KONTROLLE = "ig45/sw01/SW01_licht_1.jpg"
 WARTEN, TAKT = 600, 15  # Sekunden: GitHub Pages braucht meist 1 bis 2 Minuten
 
@@ -33,13 +34,16 @@ def main_fern():
 
 
 def soll():
-    """{Pfad: sha256} aus dem Bild-Commit. Zugleich der Beweis, dass er nur 14 neue JPEG enthält."""
-    if git("rev-list", "--parents", "-n", "1", BILDER).split() != [BILDER, VORHER]:
-        raise Stopp("der Bild-Commit hat einen anderen Vorgänger")
-    z = [x.split("\t") for x in git("diff", "--name-status", "--no-renames", VORHER, BILDER).splitlines()]
-    if len(z) != 14 or any(a != "A" or not p.startswith("ig45/") or not p.endswith(".jpg") for a, p in z):
-        raise Stopp("der Bild-Commit enthält anderes als 14 neue JPEG")
-    return {p: hashlib.sha256(git("show", f"{BILDER}:{p}", roh=True)).hexdigest() for _, p in z}
+    """{Pfad: sha256} aus den Bild-Commits. Zugleich der Beweis, dass sie nur neue JPEG enthalten."""
+    aus = {}
+    for (vorher, _), (c, anzahl) in zip(KETTE, KETTE[1:]):
+        if git("rev-list", "--parents", "-n", "1", c).split() != [c, vorher]:
+            raise Stopp(f"der Bild-Commit {c[:8]} hat einen anderen Vorgänger")
+        z = [x.split("\t") for x in git("diff", "--name-status", "--no-renames", vorher, c).splitlines()]
+        if len(z) != anzahl or any(a != "A" or not p.startswith("ig45/") or not p.endswith(".jpg") for a, p in z):
+            raise Stopp(f"der Bild-Commit {c[:8]} enthält anderes als {anzahl} neue JPEG")
+        aus.update({p: hashlib.sha256(git("show", f"{c}:{p}", roh=True)).hexdigest() for _, p in z})
+    return aus
 
 
 def fehlend(s):
@@ -61,27 +65,28 @@ def main():
         return 1
     try:
         s = soll()
-        print(f"  Bild-Commit {BILDER[:8]}: 14 neue JPEG, sonst nichts")
+        ziel, staende = KETTE[-1][0], [c for c, _ in KETTE]
+        print(f"  Bild-Commits bis {ziel[:8]}: {len(s)} neue JPEG, sonst nichts")
         try:  # Kontrolle: ein Bild, das schon lange online ist. Scheitert das, liegt es am Netz oder an Python, nicht an GitHub
             urllib.request.urlopen(BASIS + KONTROLLE, timeout=30).close()
         except Exception as e:
             raise Stopp(f"Abruf von GitHub Pages klappt hier nicht: {e}")
         f = fehlend(s)
         if not f:
-            print("BILDER GRÜN: 14/14 bytegleich online, nichts zu tun")
+            print(f"BILDER GRÜN: {len(s)}/{len(s)} bytegleich online, nichts zu tun")
             return 0
-        print(f"  online bytegleich: {14 - len(f)}/14, erstes fehlendes: {next(iter(f.items()))}")
+        print(f"  online bytegleich: {len(s) - len(f)}/{len(s)}, erstes fehlendes: {next(iter(f.items()))}")
         ist = main_fern()
-        if ist not in (VORHER, BILDER):
-            raise Stopp(f"main steht auf {ist[:8]}, erwartet {VORHER[:8]}. Bitte an SW melden, nichts erzwingen")
+        if ist not in staende:
+            raise Stopp(f"main steht auf {ist[:8]}, erwartet {staende[0][:8]} oder {staende[-2][:8]}. Bitte an SW melden, nichts erzwingen")
         if sys.argv[1] == "pruefen":
-            print("PRÜFUNG GRÜN: " + ("main kann vorrücken" if ist == VORHER else "main ist schon vorgerückt") + ", nichts geändert")
+            print("PRÜFUNG GRÜN: " + ("main kann vorrücken" if ist != ziel else "main ist schon vorgerückt") + ", nichts geändert")
             return 0
-        if ist == VORHER:
-            git("push", "origin", f"{BILDER}:refs/heads/main")  # ohne --force: GitHub nimmt nur ein echtes Vorrücken an
-            if main_fern() != BILDER:
+        if ist != ziel:
+            git("push", "origin", f"{ziel}:refs/heads/main")  # ohne --force: GitHub nimmt nur ein echtes Vorrücken an
+            if main_fern() != ziel:
                 raise Stopp("main steht nach dem Vorrücken nicht auf dem Bild-Commit")
-            print(f"  main vorgerückt: {VORHER[:8]} -> {BILDER[:8]}")
+            print(f"  main vorgerückt: {ist[:8]} -> {ziel[:8]}")
     except (Stopp, OSError, subprocess.SubprocessError) as e:
         print(f"STOPP: {e}")
         return 1
@@ -90,9 +95,9 @@ def main():
         time.sleep(TAKT)
         f = fehlend(s)
     if f:
-        print(f"NOCH NICHT ONLINE: {len(f)} von 14, z. B. {next(iter(f.items()))}. In 10 Minuten „sw_bilder.py online“ wiederholen")
+        print(f"NOCH NICHT ONLINE: {len(f)} von {len(s)}, z. B. {next(iter(f.items()))}. In 10 Minuten „sw_bilder.py online“ wiederholen")
         return 3
-    print("BILDER GRÜN: 14/14 bytegleich online")
+    print(f"BILDER GRÜN: {len(s)}/{len(s)} bytegleich online")
     return 0
 
 

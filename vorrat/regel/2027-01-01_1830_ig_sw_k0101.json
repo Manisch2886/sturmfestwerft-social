@@ -1,0 +1,27 @@
+{
+ "termin": "2027-01-01T18:30:00+01:00",
+ "typ": "karussell",
+ "medien": [
+  "ig45/regel/SW-IGK-0101-1.jpg",
+  "ig45/regel/SW-IGK-0101-2.jpg",
+  "ig45/regel/SW-IGK-0101-3.jpg",
+  "ig45/regel/SW-IGK-0101-4.jpg",
+  "ig45/regel/SW-IGK-0101-5.jpg"
+ ],
+ "sha256": [
+  "7ad65c54b313d01ab5f01e8c37173efc83b5d2d17e526c60d40902448a552025",
+  "870a835c622dc067f2c487d73b11eea0812abc02c1f39bac8cb138102ef9dfeb",
+  "c510cfac724cedebf7431fa416041f2bac1665f4d05381cc150f91cb2e62c467",
+  "8a9a98c1840bf3d522aa6bdd78a6fee99a0f3243915c6abaf61407efec0af75c",
+  "0914b8e97b536fba56f9cf0ebbd251f54ed8a2e61efe68826f42f2cba5ce068d"
+ ],
+ "text": "Werbung · Neujahrs-Check: Geht das Licht noch, wenn der Strom weg ist?\n\n1. Licht: mindestens zwei LED-Taschenlampen einschalten.\n2. Batterien: Passt die Größe, stimmt das Verfallsdatum?\n3. Radio: läuft es mit Batterie oder Kurbel?\n4. Powerbank: nachladen, nicht erst beim Stromausfall.\n\nWorauf es bei jedem Teil ankommt, steht auf sturmfestwerft.de unter „Notstrom-Zubehör“ (Seite mit Partnerlinks).\n\nWas hat bei Ihnen gefehlt?",
+ "ki": false,
+ "alt_text": [
+  "Eine leuchtende Taschenlampe. Neujahrs-Check: Geht das Licht noch?",
+  "Zwei leuchtende Taschenlampen. Zwei Lampen einschalten.",
+  "Drei Batterien in verschiedenen Größen und ein Kalenderblatt. Größe und Datum prüfen.",
+  "Ein Kurbelradio mit Antenne. Radio ohne Steckdose starten.",
+  "Eine Powerbank mit vier gefüllten Ladebalken. Powerbank nachladen."
+ ]
+}
