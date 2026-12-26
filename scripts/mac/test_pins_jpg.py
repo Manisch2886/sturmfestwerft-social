@@ -22,7 +22,7 @@ def kopie(ab="2026-12-26", vor=None):
 
 def lauf(t, zeit):
     """Ein Lauf von sw_pins.sh live, wie Block 1 am Mac: rechnet, vergleicht mit SOLL_FEED.tsv, lädt in einen Ordner hoch."""
-    e = {"HOME": str(t / "home"), "PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "FEED_TESTDIR": str(t / "server"), "FEED_JETZT": zeit.isoformat() + "+01:00", "FREIGABE": "8000000002", "FREIGABE_1401": "8000000003"}
+    e = {"HOME": str(t / "home"), "PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "FEED_TESTDIR": str(t / "server"), "FEED_JETZT": zeit.isoformat() + "+01:00", "FREIGABE": "8099999998"}
     r = subprocess.run(["bash", str(t / "r/scripts/mac/sw_pins.sh"), "live"], capture_output=True, text=True, env=e)
     p = t / "server/live/pinterest/pins.xml"
     return r.returncode, re.findall(r"<guid[^>]*>sw-pin-([^<]+)<", p.read_text()) if p.is_file() else [], r.stdout + r.stderr

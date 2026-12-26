@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 W = Path(__file__).resolve().parents[2]
-ID, ID14 = "7959689353", "7999999998"
+ID, ALT = "8099999998", "7959689353"  # ALT: Stufe 2 vom 22.12., gilt nach der Änderung vom 26.12. für keinen Januar-Pin mehr
 
 
 class Fall:
@@ -18,7 +18,7 @@ class Fall:
             shutil.copytree(W / d, self.r / d)
         (self.t / "home").mkdir()
 
-    def lauf(self, modus, zeit, freigabe=ID, einzeln=ID14):
+    def lauf(self, modus, zeit, freigabe=ID, einzeln=None):
         e = {**os.environ, "HOME": str(self.t / "home"), "FEED_TESTDIR": str(self.t / "server"), "FEED_JETZT": zeit + "+01:00"}
         e.pop("FREIGABE", None)
         if freigabe:
@@ -57,20 +57,12 @@ def kette():
     return e
 
 
-def rot(name, text, zeit="2027-01-10T13:00:00", vor=None, freigabe=ID, einzeln=ID14):
+def rot(name, text, zeit="2027-01-10T13:00:00", vor=None, freigabe=ID, einzeln=None):
     f = Fall()
     if vor:
         vor(f)
     c, n = f.lauf("live", zeit, freigabe, einzeln), f.live()
     return [("Gegenprobe rot: " + name, c != 0 and text in f.aus and not any(x.startswith("2027-01-1") for x in n), f.aus)]
-
-
-def ohne14():
-    """Ohne eigene Freigabe laufen 11. bis 13.01. normal, der geänderte 14.01. kommt nicht in den Feed."""
-    f, e = Fall(), []
-    for d in (10, 11, 12):
-        e.append((f"ohne Freigabe 14.01.: {d + 1}.01. geht trotzdem", f.lauf("live", f"2027-01-{d}T13:00:00", einzeln=None) == 0 and f"2027-01-{d + 1}" in f.live(), f.aus))
-    return e
 
 
 def bild(f):
@@ -91,10 +83,9 @@ def sperre(f):
 X = "pinterest/pins.xml"
 FAELLE = [
     kette,
-    ohne14,
-    lambda: rot("Pin 14.01. ohne eigene Freigabe", "braucht FREIGABE_1401", zeit="2027-01-13T13:00:00", einzeln=None),
-    lambda: rot("Pin 15.01. am 14.01. ohne Freigabe 14.01.", "braucht FREIGABE_1401", zeit="2027-01-14T13:00:00", einzeln=None),
-    lambda: rot("alte Freigabe für den geänderten Pin", "braucht FREIGABE_1401", zeit="2027-01-13T13:00:00", einzeln=ID),
+    lambda: rot("alte Freigabe vom 22.12., erster Pin", "braucht eine neuere Kommentar-ID", freigabe=ALT),
+    lambda: rot("alte Freigabe vom 22.12., Pin 14.01.", "braucht eine neuere Kommentar-ID", zeit="2027-01-13T13:00:00", freigabe=ALT),
+    lambda: rot("alte Einzelfreigabe für den 14.01.", "braucht eine neuere Kommentar-ID", zeit="2027-01-13T13:00:00", einzeln=ALT),
     lambda: rot("Freigabe fehlt", "FREIGABE", freigabe=None),
     lambda: rot("Freigabe ist keine Kommentar-ID", "keine gültige", freigabe="ja"),
     lambda: rot("Antrag statt Freigabe", "keine gültige", freigabe="7958508732"),
@@ -104,7 +95,7 @@ FAELLE = [
     lambda: rot("Ziel geändert", "nicht die geprüfte Fassung", vor=lambda f: f.ersetze(X, "umschaltzeit/</link>", "andere/</link>")),
     lambda: rot("Bild geändert", "Bild zu", vor=bild),
     lambda: rot("fremder Pin live", "Abweichung im Bestand", vor=fremd),
-    lambda: rot("Sollwert veraltet", "passt nicht zum berechneten", vor=lambda f: f.ersetze("scripts/mac/SOLL_FEED.tsv", "9fedc85b", "00000000")),
+    lambda: rot("Sollwert veraltet", "passt nicht zum berechneten", vor=lambda f: f.ersetze("scripts/mac/SOLL_FEED.tsv", "792e9828", "00000000")),
     lambda: rot("altes Feed-Skript ohne .jpg", "Bild-URL außerhalb", vor=lambda f: f.ersetze("scripts/feed/feed_hochladen.sh", '|"$SITE"/pinterest/bilder/*.jpg)', ")")),
 ]
 if __name__ == "__main__":

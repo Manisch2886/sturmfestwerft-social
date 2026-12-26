@@ -14,6 +14,7 @@ case "$GUID" in sw-pin-2027-*)
   if ! grep -q "^$GUID	" "$W/pinterest/ITEMHASH.tsv"; then
     [ -n "${FREIGABE:-}" ] || stopp "$GUID ist fällig, aber FREIGABE (Kommentar-ID der Stufe 2) fehlt"
     python3 -I "$W/scripts/mac/pins_januar.py" freigeben "$FREIGABE" ${FREIGABE_1401:+"sw-pin-2027-01-14-01=$FREIGABE_1401"} || stopp "Freigabe nicht eingetragen"
+    grep -q "^$GUID	" "$W/pinterest/ITEMHASH.tsv" || stopp "$GUID wurde nach dieser Freigabe geändert und braucht eine neuere Kommentar-ID"
     case "$GUID" in *-01-1[4-9]-01|*-01-2[01]-01)  # der Pin 14.01. bleibt bis 21.01. im Feed
       grep -q "^sw-pin-2027-01-14-01	" "$W/pinterest/ITEMHASH.tsv" || stopp "der geänderte Pin 14.01. braucht FREIGABE_1401 (eigene Stufe 2)";;
     esac
