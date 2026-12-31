@@ -39,7 +39,7 @@ QUELLE="$REPO/pinterest/pins.xml"
 [ -f "$QUELLE" ] || rot "pinterest/pins.xml fehlt im Repo (noch nicht freigegeben/gemergt)"
 python3 -I "$REPO/pinterest/pruefen.py" "$QUELLE" > "$TMP/pruef.txt" 2>&1 || rot "Quellprüfung: $(tail -1 "$TMP/pruef.txt")"
 python3 -I "$HIER/feed_filter.py" "$QUELLE" "$TMP/pins.xml" "$TMP/bilder.txt" "$VORLAUF" ${FEED_JETZT:+"$FEED_JETZT"} > "$TMP/filter.txt" 2>&1 \
-  || { grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done; grep -q '^LEER' "$TMP/filter.txt" && ! grep -q '^MELDUNG' "$TMP/filter.txt" && { log "nichts fällig ($(cat "$TMP/filter.txt"))"; exit 0; }; rot "Filter: $(tail -1 "$TMP/filter.txt")"; }
+  || { grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done; grep -q '^LEER' "$TMP/filter.txt" && ! grep -q '^MELDUNG' "$TMP/filter.txt" && { log "nichts fällig ($(cat "$TMP/filter.txt"))"; [ "$MODUS" != live ] || echo "WARTET nichts fällig" > "$HOME_SW/status/feed_status.txt"; exit 0; }; rot "Filter: $(tail -1 "$TMP/filter.txt")"; }
 grep '^MELDUNG' "$TMP/filter.txt" | while read -r z; do log "ROT-MELDUNG $z"; done
 python3 -I "$REPO/pinterest/pruefen.py" "$TMP/pins.xml" > /dev/null 2>&1 || rot "Live-Fassung besteht Prüfung nicht"
 SOLL=$(sha "$TMP/pins.xml")
@@ -63,12 +63,12 @@ PY
 )
 SOLLG=$(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/pins.xml" | sed 's/<[^>]*>//g')
 if [ -n "${FEED_ERWARTE_GUID:-}" ]; then   # z. B. sw-pin-2026-12-22-01: muss im berechneten Soll stehen, sonst Halt (falsche Zeit/Freigabe)
-  echo "$SOLLG" | grep -qx "$FEED_ERWARTE_GUID" || rot "Halt: erwartete guid $FEED_ERWARTE_GUID nicht im Soll dieser Uhrzeit (Soll: $(echo $SOLLG))"
+  grep -qx "$FEED_ERWARTE_GUID" <<< "$SOLLG" || rot "Halt: erwartete guid $FEED_ERWARTE_GUID nicht im Soll dieser Uhrzeit (Soll: $(echo $SOLLG))"
 fi
 c0=$(holen /pinterest/pins.xml "$TMP/bestand.xml")
 if [ "$c0" = 200 ]; then
   for g in $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g'); do
-    echo "$FREI" | grep -qx "$g" || rot "Halt: Abweichung im Bestand, live steht $g, nicht freigegeben in der Quelle"
+    grep -qx "$g" <<< "$FREI" || rot "Halt: Abweichung im Bestand, live steht $g, nicht freigegeben in der Quelle"
   done
   echo "Bestand live: $(grep -o '<guid[^>]*>[^<]*</guid>' "$TMP/bestand.xml" | sed 's/<[^>]*>//g' | tr '\n' ' ')"
 elif [ "$c0" != 404 ]; then rot "Halt: Bestand nicht lesbar (HTTP $c0)"; fi

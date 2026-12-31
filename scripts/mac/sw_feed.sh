@@ -24,8 +24,13 @@ livegang() {  # Nachweis: ./hochladen.sh messen war in einem der beiden Paketord
 
 an() {
   livegang
-  faellig || stopp "gerade ist kein Pin fällig, der Dienst hätte nichts zu tun"
-  bash "$W/scripts/mac/sw_pins.sh" probe || stopp "Probe nicht grün, Dienst nicht eingeschaltet"
+  N=jetzt; J="${FEED_JETZT:-}"
+  if ! faellig; then
+    N="$(python3 -I "$W/scripts/mac/pins_januar.py" fenster ${FEED_JETZT:+"$FEED_JETZT"} | head -1)"
+    [ -n "$N" ] || stopp "gerade ist kein Pin fällig und es kommt keiner mehr, der Dienst hätte nichts zu tun"
+    J="$N"
+  fi
+  FEED_JETZT="$J" bash "$W/scripts/mac/sw_pins.sh" probe || stopp "Probe nicht grün, Dienst nicht eingeschaltet"
   C="$(git -C "$W" rev-parse HEAD)" || stopp "Commit nicht lesbar"
   if geladen; then launchctl unload "$PL" 2>/dev/null; geladen && stopp "der alte Dienst lässt sich nicht ausschalten"; fi
   if [ "$W" != "$F" ]; then
@@ -38,6 +43,7 @@ an() {
   n=0; while [ ! -s "$A" ] && [ $n -lt "${SW_WARTEN:-90}" ]; do n=$((n+1)); sleep 1; done
   case "$(cat "$A" 2>/dev/null)" in
     GRÜN*) echo "DIENST GRÜN: $DIENST läuft alle 15 Minuten, Stand ${C:0:7}, erster Lauf: $(cat "$A")" ;;
+    WARTET*) echo "DIENST GRÜN: $DIENST läuft alle 15 Minuten, Stand ${C:0:7}, heute nichts fällig, der nächste Pin kommt ab $N in den Feed" ;;
     '') echo "DIENST UNGEKLÄRT: geladen, aber nach $n s noch kein Ergebnis. In 15 Minuten nachsehen: cat $A"; exit 3 ;;
     *) echo "DIENST ROT: geladen, erster Lauf: $(cat "$A"). Er versucht es alle 15 Minuten neu, bitte SW melden"; exit 3 ;;
   esac

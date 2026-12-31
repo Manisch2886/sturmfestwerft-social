@@ -197,7 +197,7 @@ FAELLE = [
     lambda: rot("Bild geändert", "STOPP", vor=bild),
     lambda: rot("Freigabe geändert", "STOPP", vor=ersetze("pinterest/pins.xml", "12-23-01</guid>\n<freigabe>7895659130", "12-23-01</guid>\n<freigabe>7895659131")),
     lambda: rot("Freigabe fehlt", "STOPP", vor=ersetze("pinterest/pins.xml", "12-23-01</guid>\n<freigabe>7895659130</freigabe>\n", "12-23-01</guid>\n")),
-    lambda: rot("Dienst ohne fälligen Pin", "kein Pin fällig", "an", zeit="2027-01-02T13:00:00"),
+    lambda: rot("Dienst ohne fälligen Pin", "kein Pin fällig", "an", zeit="2027-03-02T13:00:00"),
     lambda: rot("Januar-Pin ohne Freigabe", "FREIGABE", zeit="2027-01-10T13:00:00"),
     lambda: rot("im Ordner des Senders", "nicht im Ordner des Senders", vor=posting),
     lambda: rot("Dienst liefert nichts", "DIENST UNGEKLÄRT", "an", exit_=3, STUMM="1"),

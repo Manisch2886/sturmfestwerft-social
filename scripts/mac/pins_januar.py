@@ -4,6 +4,7 @@
       Ein Pin, der nach dieser Freigabe geändert wurde (Spalte freigabe_nach), braucht seine eigene, neuere ID. Fehlt sie,
       bleibt er gesperrt und damit der Feed ab seinem Vortag.
   pins_januar.py soll [ISO-Zeit]                        gibt „<guid des nächsten Pins> <sha256 des Feeds>“ aus
+  pins_januar.py fenster [ISO-Zeit]                     Zeitpunkte, ab denen die kommenden Pins im Feed stehen
   pins_januar.py tabelle                                rechnet SOLL_FEED.tsv neu (nur beim Bauen)"""
 import hashlib, re, subprocess, sys, tempfile
 from datetime import datetime, timedelta
@@ -54,6 +55,11 @@ def soll(jetzt):
     return None
 
 
+def fenster(jetzt):
+    """Ab wann der jeweils nächste, noch kommende Pin im Feed steht: je Pin der Vortag 12:30."""
+    return [von for von, bis, guid, h in zeilen(TAB) if datetime.fromisoformat(von) > jetzt and von[11:16] == "12:30"]
+
+
 def tabelle():
     """Je Zeitfenster einmal mit dem echten Filter rechnen. Voraussetzung: alle Pins sind (probeweise) freigegeben."""
     tage = sorted(datetime.fromisoformat(z[1]) for z in zeilen(REF))
@@ -79,6 +85,8 @@ if __name__ == "__main__":
     elif b == "soll":
         s = soll(datetime.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else datetime.now(BER))
         print(*(s or ("KEINER", "-")))
+    elif b == "fenster":
+        print(*fenster(datetime.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else datetime.now(BER)), sep="\n")
     elif b == "tabelle":
         tabelle()
     else:
